@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import plotly.graph_objects as go
 from pathlib import Path
 from datetime import datetime
 from io import BytesIO
@@ -125,6 +126,84 @@ def calculate_bmr(age, gender, height_cm, weight_kg):
     # Mifflin-St Jeor equation
     base = (10 * weight_kg) + (6.25 * height_cm) - (5 * age)
     return base + 5 if gender == "Male" else base - 161
+
+
+def circular_metric(value, maximum, title, suffix="", color="#718875", subtitle=""):
+    """Circular progress indicator; value is clamped only for display."""
+    ratio = 0 if maximum <= 0 else max(0, min(float(value) / float(maximum), 1))
+    fig = go.Figure(go.Pie(
+        values=[ratio, 1-ratio],
+        hole=0.78,
+        sort=False,
+        direction="clockwise",
+        rotation=270,
+        marker=dict(colors=[color, "#E8EDE5"]),
+        textinfo="none",
+        hoverinfo="skip"
+    ))
+    fig.update_layout(
+        showlegend=False, height=205, margin=dict(l=8, r=8, t=8, b=8),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        annotations=[dict(
+            text=f"<b>{value:,.1f}{suffix}</b><br><span style='font-size:11px;color:#758078'>{title}</span>",
+            x=0.5, y=0.5, showarrow=False,
+            font=dict(size=20, color="#303A34")
+        )]
+    )
+    return fig
+
+def bmi_gauge(bmi):
+    # WHO adult BMI cut-offs: <18.5, 18.5–24.9, 25–29.9, >=30
+    fig = go.Figure(go.Indicator(
+        mode="gauge+number",
+        value=float(bmi),
+        number={"suffix": " kg/m²", "font": {"size": 28, "color": "#303A34"}},
+        title={"text": "Indeks Massa Tubuh", "font": {"size": 15, "color": "#526B58"}},
+        gauge={
+            "axis": {"range": [0, 40], "tickvals": [0, 18.5, 25, 30, 40], "tickfont": {"size": 10}},
+            "bar": {"color": "#526B58", "thickness": 0.24},
+            "bgcolor": "#F7F6F0",
+            "borderwidth": 0,
+            "steps": [
+                {"range": [0, 18.5], "color": "#C7D6DF"},
+                {"range": [18.5, 25], "color": "#B9C9AE"},
+                {"range": [25, 30], "color": "#E4D29B"},
+                {"range": [30, 40], "color": "#D7A095"}
+            ],
+            "threshold": {"line": {"color": "#303A34", "width": 3}, "thickness": 0.8, "value": float(bmi)}
+        }
+    ))
+    fig.update_layout(height=245, margin=dict(l=22, r=22, t=48, b=8),
+                      paper_bgcolor="rgba(0,0,0,0)", font={"color": "#303A34"})
+    return fig
+
+def circular_comparison(values, labels, colors, title, suffix):
+    fig = go.Figure()
+    for value, label, color in zip(values, labels, colors):
+        fig.add_trace(go.Pie(
+            values=[value, max(max(values)-value, 0.001)],
+            hole=0.72, sort=False, direction="clockwise", rotation=270,
+            marker=dict(colors=[color, "#E8EDE5"]),
+            textinfo="none", hoverinfo="skip",
+            domain={"x": [0.02 + labels.index(label)*0.33, 0.31 + labels.index(label)*0.33], "y": [0.12, 0.92]},
+            showlegend=False
+        ))
+        fig.add_annotation(
+            x=0.165 + labels.index(label)*0.33, y=0.52,
+            text=f"<b>{value:,.0f}</b><br><span style='font-size:10px'>{suffix}</span>",
+            showarrow=False, font={"size": 17, "color": "#303A34"}
+        )
+        fig.add_annotation(
+            x=0.165 + labels.index(label)*0.33, y=0.04,
+            text=label, showarrow=False, font={"size": 11, "color": "#526B58"}
+        )
+    fig.update_layout(
+        title={"text": title, "x": 0.02, "font": {"size": 16, "color": "#303A34"}},
+        height=245, margin=dict(l=0, r=0, t=42, b=8),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
+    )
+    return fig
+
 
 def make_pdf(result, probabilities=None, nutrition=None):
     try:
@@ -295,9 +374,24 @@ elif page == "Klasifikasi Obesitas":
         m2.metric("Kategori model", result["Kategori keluaran model"])
         m3.metric("Probabilitas tertinggi", f"{result['Probabilitas tertinggi (%)']:.1f}%")
         st.info(f"Interpretasi IMT dewasa secara terpisah: **{result['Interpretasi IMT dewasa']}**. Kategori IMT dan kategori model tidak selalu identik.")
-        chart_df = probs.set_index("Kategori")
-        st.markdown("#### Distribusi probabilitas keluaran model")
-        st.bar_chart(chart_df)
+        left, right = st.columns([1, 1])
+        with left:
+            st.markdown("#### Posisi IMT pada kategori dewasa")
+            st.plotly_chart(bmi_gauge(result["IMT (kg/m²)"]), use_container_width=True, config={"displayModeBar": False})
+            st.caption("Zona warna menunjukkan ambang IMT dewasa: kurang dari 18,5; 18,5–24,9; 25–29,9; dan ≥30 kg/m².")
+        with right:
+            st.markdown("#### Distribusi keluaran model")
+            top = probs.sort_values("Probabilitas model (%)", ascending=False).head(5)
+            fig_prob = go.Figure(go.Pie(
+                labels=top["Kategori"], values=top["Probabilitas model (%)"],
+                hole=0.62, marker=dict(colors=["#718875", "#A8B99F", "#D5B875", "#C98577", "#9BA99D"]),
+                textinfo="percent", hovertemplate="%{label}<br>%{value:.2f}%<extra></extra>"
+            ))
+            fig_prob.update_layout(height=300, margin=dict(l=4,r=4,t=8,b=8),
+                                   paper_bgcolor="rgba(0,0,0,0)", showlegend=True,
+                                   legend=dict(font=dict(size=10)))
+            st.plotly_chart(fig_prob, use_container_width=True, config={"displayModeBar": False})
+            st.caption("Lingkaran menampilkan lima kelas dengan nilai tertinggi. Nilai adalah keluaran model, bukan probabilitas klinis individual.")
         st.dataframe(probs.assign(**{"Probabilitas model (%)": probs["Probabilitas model (%)"].map(lambda x: f"{x:.2f}%")}), hide_index=True, use_container_width=True)
         st.caption("Probabilitas merupakan keluaran model untuk masing-masing kelas, bukan probabilitas klinis individual dan belum tentu terkalibrasi.")
         pdf_bytes = make_pdf(result, probs, st.session_state.nutrition_result)
@@ -359,29 +453,47 @@ elif page == "TDEE & Nutrisi":
         x1, x2 = st.columns(2)
         x1.metric("BMR", f'{n["BMR"]:,} kkal/hari')
         x2.metric("TDEE", f'{n["TDEE"]:,} kkal/hari')
-        energy_df = pd.DataFrame({
-            "Target": ["Defisit (tengah rentang)", "Maintenance", "Surplus (tengah rentang)"],
-            "Kalori (kkal)": [
-                n["TDEE"] - 425, n["TDEE"], n["TDEE"] + 425
-            ]
-        }).set_index("Target")
-        st.bar_chart(energy_df)
+        energy_values = [max(n["TDEE"]-425, 0), n["TDEE"], n["TDEE"]+425]
+        st.plotly_chart(
+            circular_comparison(
+                energy_values,
+                ["Defisit", "Maintenance", "Surplus"],
+                ["#B9C9AE", "#718875", "#D5B875"],
+                "Perbandingan target energi harian", "kkal"
+            ),
+            use_container_width=True, config={"displayModeBar": False}
+        )
+        st.caption("Lingkaran membandingkan titik tengah simulasi: TDEE −425 kkal, TDEE, dan TDEE +425 kkal. Rentang yang digunakan aplikasi tetap ditampilkan pada tabel.")
         st.dataframe(pd.DataFrame([
             ["Defisit", n["Defisit (TDEE − 350 sampai 500)"]],
             ["Maintenance", n["Maintenance"]],
             ["Surplus", n["Surplus (TDEE + 350 sampai 500)"]]
         ], columns=["Strategi", "Estimasi kalori"]), hide_index=True, use_container_width=True)
         st.markdown("#### Estimasi kebutuhan protein")
+        protein_values = [
+            float(n["Protein 1,2 g/kg"].split()[0]),
+            float(n["Protein 1,5 g/kg"].split()[0]),
+            float(n["Protein 2,0 g/kg"].split()[0])
+        ]
+        st.plotly_chart(
+            circular_comparison(
+                protein_values,
+                ["1,2 g/kg", "1,5 g/kg", "2,0 g/kg"],
+                ["#B9C9AE", "#718875", "#D5B875"],
+                "Simulasi target protein harian", "gram"
+            ),
+            use_container_width=True, config={"displayModeBar": False}
+        )
         protein_df = pd.DataFrame({
-            "Target protein": ["1,2 g/kg", "1,5 g/kg", "2,0 g/kg"],
-            "Protein (gram/hari)": [
-                round(float(n["Protein 1,2 g/kg"].split()[0]), 1),
-                round(float(n["Protein 1,5 g/kg"].split()[0]), 1),
-                round(float(n["Protein 2,0 g/kg"].split()[0]), 1)
+            "Skenario": ["1,2 g/kg", "1,5 g/kg", "2,0 g/kg"],
+            "Protein (gram/hari)": protein_values,
+            "Penjelasan": [
+                "Skenario dasar untuk kebutuhan umum pada sebagian orang dewasa",
+                "Skenario lebih tinggi yang dapat relevan pada aktivitas/tujuan tertentu",
+                "Skenario tinggi; perlu mempertimbangkan kondisi, tujuan, dan sumber protein"
             ]
-        }).set_index("Target protein")
-        st.bar_chart(protein_df)
-        st.dataframe(protein_df.reset_index(), hide_index=True, use_container_width=True)
+        })
+        st.dataframe(protein_df, hide_index=True, use_container_width=True)
         st.caption("Angka protein dihitung dari berat badan aktual sebagai simulasi edukasi. Pada individu dengan obesitas, penggunaan berat badan aktual dapat menghasilkan estimasi yang terlalu tinggi; pendekatan berat badan ideal/adjusted dan kondisi klinis perlu dipertimbangkan oleh ahli gizi atau dokter.")
         st.warning("Defisit atau surplus 350–500 kkal merupakan simulasi umum, bukan target yang otomatis sesuai untuk setiap orang. Persamaan TDEE hanya estimasi dan dapat berbeda dari kebutuhan energi aktual. Tidak ditujukan untuk anak, kehamilan, menyusui, atau kondisi medis tertentu.")
         if st.session_state.latest_result:
@@ -407,22 +519,91 @@ elif page == "Riwayat Analisis":
 
 # -------------------- EDUCATION --------------------
 elif page == "Edukasi":
-    st.markdown('<div class="oi-section">Edukasi antropometri & nutrisi</div>', unsafe_allow_html=True)
-    with st.expander("Indeks Massa Tubuh (IMT)", expanded=True):
-        st.write("IMT membandingkan berat badan dengan kuadrat tinggi badan.")
+    st.markdown('<div class="oi-section">Pusat edukasi kesehatan</div>', unsafe_allow_html=True)
+    st.write("Materi singkat untuk memahami antropometri, obesitas, kebutuhan energi, protein, dan cara membaca hasil aplikasi.")
+    topics = st.tabs(["Obesitas", "IMT", "Energi", "Protein", "Aktivitas", "Machine Learning"])
+
+    with topics[0]:
+        st.markdown("### Memahami obesitas")
+        st.write("Obesitas merupakan kondisi penumpukan lemak tubuh berlebihan atau abnormal yang dapat berdampak pada kesehatan. Penyebabnya multifaktorial, melibatkan interaksi asupan dan pengeluaran energi, faktor biologis, genetik, lingkungan, perilaku, tidur, obat-obatan, dan kondisi sosial.")
+        st.markdown("**Mengapa perlu diperhatikan?**")
+        st.markdown("""
+        - **Metabolik:** berkaitan dengan peningkatan risiko resistensi insulin dan diabetes melitus tipe 2.
+        - **Kardiovaskular:** dapat berhubungan dengan hipertensi, dislipidemia, dan penyakit kardiovaskular.
+        - **Muskuloskeletal:** beban mekanis dan proses inflamasi dapat memperberat keluhan sendi pada sebagian orang.
+        - **Respirasi dan tidur:** dapat berkaitan dengan obstructive sleep apnea.
+        """)
+        st.info("Berat badan bukan satu-satunya penentu kesehatan. Penilaian perlu mempertimbangkan lingkar pinggang, komposisi tubuh, riwayat kesehatan, dan pemeriksaan klinis.")
+
+    with topics[1]:
+        st.markdown("### Indeks Massa Tubuh (IMT)")
+        st.write("IMT adalah indikator skrining yang membandingkan berat badan dengan kuadrat tinggi badan.")
         st.latex(r"IMT = \\frac{Berat\\ badan\\ (kg)}{Tinggi\\ badan\\ (m)^2}")
-        st.write("| IMT dewasa (kg/m²) | Kategori |")
-        st.write("|---:|---|")
-        st.write("| < 18,5 | Berat badan kurang |")
-        st.write("| 18,5–24,9 | Rentang normal |")
-        st.write("| 25,0–29,9 | Berat badan berlebih |")
-        st.write("| ≥ 30,0 | Obesitas |")
-    with st.expander("Apa itu BMR dan TDEE?"):
-        st.write("BMR adalah perkiraan energi yang digunakan tubuh saat istirahat untuk mempertahankan fungsi dasar. TDEE memperkirakan total pengeluaran energi harian setelah mempertimbangkan aktivitas fisik.")
-    with st.expander("Apa arti defisit, maintenance, dan surplus?"):
-        st.write("- Defisit: asupan energi di bawah TDEE.\n- Maintenance: asupan mendekati TDEE.\n- Surplus: asupan di atas TDEE.")
-    with st.expander("Mengapa kebutuhan protein berbeda?"):
-        st.write("Estimasi gram protein dapat dihitung berdasarkan berat badan dan target gram per kilogram. Kebutuhan aktual dipengaruhi tujuan, aktivitas, usia, dan kondisi kesehatan.")
+        bmi_table = pd.DataFrame([
+            ["<18,5", "Berat badan kurang", "Dapat berkaitan dengan asupan yang tidak mencukupi atau kondisi kesehatan tertentu."],
+            ["18,5–24,9", "Rentang normal", "Rentang rujukan populasi dewasa; tetap bukan jaminan bebas risiko."],
+            ["25,0–29,9", "Berat badan berlebih", "Dapat berkaitan dengan peningkatan risiko metabolik pada sebagian orang."],
+            ["≥30,0", "Obesitas", "Perlu penilaian risiko dan kondisi kesehatan secara menyeluruh."]
+        ], columns=["IMT (kg/m²)", "Kategori dewasa", "Makna umum"])
+        st.dataframe(bmi_table, hide_index=True, use_container_width=True)
+        if st.session_state.latest_result:
+            current_bmi = st.session_state.latest_result["IMT (kg/m²)"]
+            st.markdown("#### IMT dari analisis terakhir")
+            st.plotly_chart(bmi_gauge(current_bmi), use_container_width=True, config={"displayModeBar": False})
+            st.caption(f"IMT {current_bmi:.2f} kg/m² — {bmi_interpretation(current_bmi)}.")
+        st.warning("IMT tidak mengukur lemak tubuh secara langsung, tidak membedakan massa otot dan lemak, serta tidak menunjukkan distribusi lemak. Ambang ini ditujukan untuk klasifikasi skrining orang dewasa dan tidak digunakan untuk anak-anak.")
+
+    with topics[2]:
+        st.markdown("### BMR, TDEE, dan keseimbangan energi")
+        st.write("BMR (Basal Metabolic Rate) memperkirakan energi untuk fungsi dasar tubuh saat istirahat. TDEE (Total Daily Energy Expenditure) memperkirakan total energi yang dikeluarkan dalam sehari, termasuk aktivitas.")
+        st.latex(r"TDEE = BMR \\times Faktor\\ aktivitas")
+        st.markdown("**Mifflin–St Jeor yang digunakan aplikasi**")
+        st.latex(r"BMR_{pria}=10W+6.25H-5A+5")
+        st.latex(r"BMR_{wanita}=10W+6.25H-5A-161")
+        st.caption("W = berat badan (kg), H = tinggi badan (cm), A = usia (tahun). Hasil merupakan estimasi, bukan pengukuran langsung metabolisme.")
+        energy_info = pd.DataFrame([
+            ["Defisit energi", "Asupan lebih rendah daripada TDEE", "Berat badan dapat menurun bila berlangsung konsisten; defisit terlalu besar dapat meningkatkan risiko kelelahan dan kehilangan massa bebas lemak."],
+            ["Maintenance", "Asupan mendekati TDEE", "Membantu mempertahankan berat badan, dengan variasi harian yang wajar."],
+            ["Surplus energi", "Asupan lebih tinggi daripada TDEE", "Dapat mendukung peningkatan berat badan; hasilnya dipengaruhi latihan, komposisi asupan, dan kondisi individu."]
+        ], columns=["Strategi", "Pengertian", "Dampak umum"])
+        st.dataframe(energy_info, hide_index=True, use_container_width=True)
+        st.info("Simulasi defisit/surplus 350–500 kkal pada aplikasi adalah contoh edukasi, bukan resep diet individual. Persamaan ini tidak ditujukan otomatis untuk anak, kehamilan, menyusui, atau kondisi medis tertentu.")
+
+    with topics[3]:
+        st.markdown("### Protein: kurang, cukup, dan berlebihan")
+        st.write("Protein menyediakan asam amino untuk membangun dan memperbaiki jaringan, mempertahankan massa otot, serta membentuk enzim, hormon, dan komponen sistem imun.")
+        protein_states = pd.DataFrame([
+            ["Asupan kurang", "Jika berlangsung lama, dapat mengganggu pemeliharaan dan perbaikan jaringan, berkontribusi pada kehilangan massa otot, pemulihan lebih lambat, dan malnutrisi terutama bila energi total juga kurang."],
+            ["Asupan mencukupi", "Mendukung pemeliharaan otot, perbaikan jaringan, pembentukan enzim dan hormon, serta fungsi imun bersama asupan energi dan zat gizi lain yang memadai."],
+            ["Asupan berlebihan", "Tidak otomatis membentuk otot lebih banyak. Dapat menambah asupan energi dan menggantikan ruang untuk serat atau zat gizi lain. Perlu kehati-hatian pada penyakit ginjal atau kondisi medis tertentu."]
+        ], columns=["Kondisi asupan", "Penjelasan"])
+        st.dataframe(protein_states, hide_index=True, use_container_width=True)
+        st.markdown("**Sumber protein:** ikan, telur, ayam, daging tanpa lemak, susu dan olahannya, tahu, tempe, kacang-kacangan.")
+        st.write("Aplikasi menampilkan simulasi 1,2; 1,5; dan 2,0 gram/kg berat badan. Angka ini bukan label kurang–cukup–berlebihan dan bukan batas universal. Kebutuhan dipengaruhi usia, aktivitas, tujuan, kualitas diet, serta kondisi kesehatan.")
+        st.warning("Pada individu dengan obesitas, mengalikan berat badan aktual dengan angka tinggi dapat menghasilkan estimasi yang terlalu besar. Penentuan berat badan acuan perlu mempertimbangkan kondisi individu bersama ahli gizi/dokter.")
+
+    with topics[4]:
+        st.markdown("### Aktivitas fisik dan pengelolaan berat badan")
+        st.write("Aktivitas fisik membantu kesehatan kardiometabolik, kebugaran, kekuatan otot, kesehatan tulang, tidur, dan kesejahteraan. Pengelolaan berat badan sebaiknya menggabungkan pola makan seimbang, aktivitas yang dapat dipertahankan, tidur cukup, dan perubahan perilaku.")
+        st.markdown("""
+        - Mulai dari aktivitas yang realistis dan tingkatkan bertahap.
+        - Kombinasikan aktivitas aerobik dengan latihan penguatan otot sesuai kemampuan.
+        - Pilih pola makan beragam: sayur, buah, sumber protein, biji-bijian, dan cairan yang cukup.
+        - Hindari target ekstrem dan evaluasi perubahan berdasarkan tren, bukan fluktuasi satu hari.
+        """)
+        st.caption("Orang dengan penyakit kronis, nyeri, atau keterbatasan fisik sebaiknya menyesuaikan aktivitas bersama tenaga kesehatan.")
+
+    with topics[5]:
+        st.markdown("### Bagaimana machine learning bekerja?")
+        st.write("Aplikasi menggunakan algoritma Random Forest, yaitu gabungan banyak pohon keputusan. Setiap pohon memberikan prediksi, kemudian hasil dari seluruh pohon digabungkan untuk menentukan kelas keluaran.")
+        st.markdown("**Alur sederhana aplikasi**")
+        st.markdown("""
+        1. Pengguna memasukkan jenis kelamin, usia, tinggi badan, dan berat badan.
+        2. Data diproses oleh model yang telah dilatih.
+        3. Model menghasilkan kelas obesitas dan distribusi skor/probabilitas antar kelas.
+        4. Aplikasi menghitung IMT secara terpisah menggunakan rumus berat badan dibagi tinggi badan kuadrat.
+        """)
+        st.warning("Model bukan alat diagnosis dan bukan prediksi risiko obesitas di masa depan. Dataset pelatihan berasal dari Meksiko, Peru, dan Kolombia; hasilnya belum tervalidasi sebagai alat klinis pada populasi Indonesia. Kategori target dataset juga berkaitan erat dengan IMT.")
 
 # -------------------- MODEL INFO --------------------
 elif page == "Informasi Model":
@@ -450,7 +631,7 @@ elif page == "Informasi Model":
         }).sort_values("Feature importance", ascending=False)
         st.markdown("#### Feature importance")
         st.bar_chart(importance_df.set_index("Fitur"))
-        st.caption("Feature importance menunjukkan kontribusi relatif dalam model, bukan hubungan sebab-akibat.")
+        st.caption("Feature importance menunjukkan kontribusi relatif fitur dalam prediksi model pada dataset ini, bukan hubungan sebab-akibat atau bukti bahwa fitur tersebut menyebabkan obesitas.")
     except Exception:
         st.info("Feature importance tidak tersedia dari artefak model.")
     with st.expander("Classification report"):
@@ -459,5 +640,4 @@ elif page == "Informasi Model":
     st.caption("Prototipe demonstrasi akademik. Jangan gunakan sebagai pengganti penilaian tenaga kesehatan.")
 
 st.divider()
-st.caption("Obesity Intelligence • Prototipe project akhir Teknologi Kedokteran • Sage & Cream Edition")
-
+st.caption("Obesity Intelligence • Prototipe project akhir Teknologi Kedokteran • Sage & Cream • Circular Dashboard V4")
