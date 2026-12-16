@@ -245,6 +245,224 @@ h2, h3 { position:relative; }
 .oi-brand-panel { display:flex;align-items:center;justify-content:center; }
 .oi-brand-panel img { display:block;width:100%;max-width:275px;height:auto; }
 
+
+/* ===== OBESITY INTELLIGENCE — FULL BOTANICAL VISUAL SYSTEM ===== */
+:root {
+  --oi-forest:#1F4B34;
+  --oi-forest-2:#2D6040;
+  --oi-sage:#77936D;
+  --oi-sage-mid:#AFC79F;
+  --oi-sage-pale:#DCE8D0;
+  --oi-cream:#FAF8F0;
+  --oi-paper:#FFFDF7;
+  --oi-line:#E4E7DA;
+  --oi-ink:#203B2A;
+}
+/* Cream canvas with layered botanical corners on every page */
+.stApp {
+  background-color:var(--oi-cream) !important;
+  background-image:
+    radial-gradient(ellipse 250px 118px at 100% 0%, rgba(190,211,174,.58) 0 58%, transparent 59%),
+    radial-gradient(ellipse 195px 92px at 0% 100%, rgba(190,211,174,.46) 0 58%, transparent 59%),
+    radial-gradient(ellipse 150px 72px at 100% 54%, rgba(220,232,207,.45) 0 58%, transparent 59%),
+    radial-gradient(ellipse 160px 75px at 0% 40%, rgba(220,232,207,.30) 0 58%, transparent 59%) !important;
+  background-attachment:fixed !important;
+}
+.main .block-container {
+  max-width:1500px !important;
+  padding-top:2.1rem !important;
+  padding-bottom:3.5rem !important;
+  position:relative;
+  isolation:isolate;
+}
+/* Large leaf silhouettes: decorative but kept behind readable content */
+.main .block-container:before,
+.main .block-container:after {
+  content:"";
+  position:fixed;
+  pointer-events:none;
+  z-index:-1;
+  display:block;
+  width:230px;
+  height:112px;
+  border-radius:100% 0 100% 0;
+  background:linear-gradient(135deg,#DDE9D2 0%,#B5CCA5 72%,#A7C197 100%);
+  opacity:.62;
+  filter:drop-shadow(0 7px 12px rgba(67,103,66,.06));
+}
+.main .block-container:before {
+  top:112px;
+  right:-112px;
+  transform:rotate(-24deg);
+  box-shadow:
+    -42px 56px 0 -19px rgba(166,194,150,.82),
+    -84px 108px 0 -40px rgba(216,230,205,.95);
+}
+.main .block-container:after {
+  bottom:22px;
+  left:-118px;
+  transform:rotate(24deg);
+  box-shadow:
+    43px -57px 0 -18px rgba(166,194,150,.78),
+    88px -110px 0 -39px rgba(216,230,205,.94);
+}
+.main .block-container > div { position:relative; z-index:1; }
+/* Botanical section headers across every page */
+.oi-page-intro {
+  position:relative !important;
+  overflow:hidden !important;
+  isolation:isolate;
+  border:1px solid #E0E6D8 !important;
+  border-radius:23px !important;
+  padding:23px 28px !important;
+  margin:2px 0 22px !important;
+  min-height:98px;
+  background:linear-gradient(112deg,#EEF2E6 0%,#FFFDF7 62%,#F3F4E9 100%) !important;
+  box-shadow:0 9px 26px rgba(43,75,48,.055) !important;
+}
+.oi-page-intro:before,
+.oi-page-intro:after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  border-radius:100% 0 100% 0;
+}
+.oi-page-intro:before {
+  width:178px;height:86px;right:-35px;top:-39px;
+  background:linear-gradient(135deg,#D5E3C8,#AFC99E);
+  transform:rotate(-20deg);
+  box-shadow:-37px 45px 0 -16px #BBD2AD;
+  opacity:.9;
+}
+.oi-page-intro:after {
+  width:190px;height:78px;left:-88px;bottom:-54px;
+  background:#DDE8D2;transform:rotate(18deg);opacity:.95;
+}
+.oi-page-intro p {
+  margin:0 !important;max-width:82%;
+  color:#647365 !important;font-size:13px;line-height:1.65;
+  position:relative;z-index:2;
+}
+.oi-page-intro strong {
+  display:inline-block;color:#214B33 !important;
+  font-size:22px;line-height:1.25;margin-bottom:4px;
+}
+/* Sidebar: clean dark-green brand panel, no notice box */
+[data-testid="stSidebar"] {
+  background:linear-gradient(180deg,#1D4A32 0%,#24583B 58%,#1D4A32 100%) !important;
+  border-right:1px solid #173D2A !important;
+}
+[data-testid="stSidebar"] [data-testid="stImage"] img {
+  width:142px !important;height:142px !important;object-fit:contain !important;
+  background:#FAF8F0 !important;border-radius:22px !important;padding:8px !important;
+  box-shadow:0 9px 25px rgba(0,0,0,.15) !important;
+}
+.oi-name {font-size:19px !important;letter-spacing:.1px;}
+.oi-sub {font-size:11px !important;opacity:.88;}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  border-radius:12px !important;
+  padding:10px 12px !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  background:rgba(255,255,255,.055) !important;
+  margin:3px 0 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background:#DDE9C9 !important;border-color:#DDE9C9 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * {
+  color:#21452F !important;font-weight:800 !important;
+}
+/* Dashboard hero and brand panel: same botanical language as reference */
+.oi-brand-panel {
+  min-height:330px !important;
+  border-radius:27px !important;
+  border:1px solid #DFE5D7 !important;
+  background:linear-gradient(145deg,#F3F1E6 0%,#FFFDF7 60%,#E8EEDF 100%) !important;
+  box-shadow:0 12px 32px rgba(41,72,48,.075) !important;
+}
+.oi-brand-panel:before {
+  width:210px !important;height:105px !important;
+  background:#C9DDBB !important;opacity:.92 !important;
+}
+.oi-brand-panel:after {
+  width:235px !important;height:112px !important;
+  background:#B7CEA7 !important;opacity:.85 !important;
+}
+.oi-brand-panel img {
+  max-width:285px !important;max-height:260px;object-fit:contain;
+}
+.oi-welcome {
+  min-height:330px !important;
+  border-radius:27px !important;
+  padding:38px 40px !important;
+  border:1px solid #E0E6D8 !important;
+  background:linear-gradient(115deg,#F5F4E9 0%,#FFFDF7 65%,#F0F2E6 100%) !important;
+  box-shadow:0 12px 32px rgba(41,72,48,.065) !important;
+}
+.oi-welcome:before {
+  width:220px !important;height:108px !important;right:-40px !important;top:-43px !important;
+  background:#C6D9B6 !important;opacity:.95 !important;
+  box-shadow:-42px 52px 0 -17px #AEC89D;
+}
+.oi-welcome:after {
+  width:245px !important;height:116px !important;left:-50px !important;bottom:-62px !important;
+  background:#B4CCA4 !important;opacity:.9 !important;
+}
+.oi-welcome h1 {font-size:clamp(30px,3vw,42px) !important;color:#1F4931 !important;}
+.oi-section {font-size:23px !important;color:#214B33 !important;margin-top:12px !important;}
+/* Consistent cards, forms, charts, tables and controls on all feature pages */
+[data-testid="stMetric"] {
+  background:#FFFDF7 !important;border:1px solid #E3E7DA !important;
+  border-radius:19px !important;padding:17px 19px !important;
+  box-shadow:0 7px 20px rgba(43,75,48,.045) !important;
+}
+.oi-feature,.oi-card,.oi-step {
+  border:1px solid #E2E7DA !important;border-radius:20px !important;
+  background:rgba(255,253,247,.94) !important;
+  box-shadow:0 8px 22px rgba(43,75,48,.05) !important;
+}
+[data-testid="stForm"],[data-testid="stExpander"],[data-testid="stTabs"],
+[data-testid="stDataFrame"],[data-testid="stTable"],[data-testid="stPlotlyChart"] {
+  border-radius:18px !important;
+}
+[data-testid="stForm"] {
+  background:rgba(255,253,247,.94) !important;
+  border:1px solid #E2E7DA !important;
+  box-shadow:0 8px 24px rgba(43,75,48,.045) !important;
+}
+[data-testid="stExpander"] {
+  background:rgba(255,253,247,.92) !important;border:1px solid #E2E7DA !important;
+}
+[data-testid="stTabs"] {
+  background:rgba(255,253,247,.82) !important;
+  border:1px solid #E2E7DA !important;border-radius:18px !important;
+  padding:10px 14px 14px !important;
+}
+[data-testid="stTabs"] button[aria-selected="true"] {
+  background:#E2EBD9 !important;color:#244F38 !important;font-weight:800 !important;
+  border-radius:11px !important;
+}
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stTextArea"] textarea {
+  background:#FFFDF7 !important;border-radius:11px !important;border-color:#DDE4D7 !important;
+}
+.stButton>button,.stFormSubmitButton>button {
+  background:#47744D !important;color:#fff !important;border:1px solid #47744D !important;
+  border-radius:12px !important;font-weight:750 !important;padding:.55rem 1.05rem !important;
+  box-shadow:0 4px 12px rgba(45,86,53,.12);
+}
+.stButton>button:hover,.stFormSubmitButton>button:hover {
+  background:#244F38 !important;border-color:#244F38 !important;transform:translateY(-1px);
+}
+.stDownloadButton>button {
+  background:#E7EEDF !important;color:#244F38 !important;border:1px solid #D6E2CE !important;
+  border-radius:12px !important;font-weight:750 !important;
+}
+h1,h2,h3 {color:#244F38 !important;}
+[data-testid="stCaptionContainer"] p {color:#748075 !important;}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -457,14 +675,7 @@ with st.sidebar:
     page = st.radio("NAVIGASI UTAMA", PAGES)
     st.divider()
     st.caption("PROTOTIPE • TEKNOLOGI KEDOKTERAN")
-    st.markdown("""
-      <div style="margin-top:14px;padding:13px 14px;border-radius:13px;
-                  background:#F4EEDB;border:1px solid #D8D0B8;color:#35523D;
-                  font-size:11px;line-height:1.55;">
-        <div style="font-weight:800;color:#294B35;margin-bottom:5px;">ⓘ Catatan Privasi</div>
-        Hindari memasukkan nama lengkap, NIK, nomor telepon, atau identitas pasien.
-      </div>
-    """, unsafe_allow_html=True)
+
 
 # -------------------- DASHBOARD --------------------
 if page == "Dashboard":
