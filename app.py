@@ -7,12 +7,25 @@ from datetime import datetime, timezone
 from io import BytesIO
 import json
 import html
+import base64
 
 APP_DIR = Path(__file__).parent
 ASSET_DIR = APP_DIR / "assets"
 LOGO_PATH = ASSET_DIR / "logo_obesity_intelligence.png"
 ICON_PATH = ASSET_DIR / "logo_icon.png"
+
 MARK_PATH = ASSET_DIR / "logo_mark.png"
+
+def image_data_uri(path):
+    """Return a local image as a data URI for reliable placement inside HTML layouts."""
+    try:
+        suffix = path.suffix.lower().replace(".", "")
+        mime = "jpeg" if suffix in ("jpg", "jpeg") else suffix
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+        return f"data:image/{mime};base64,{encoded}"
+    except Exception:
+        return ""
+
 
 st.set_page_config(
     page_title="Obesity Intelligence",
@@ -136,6 +149,72 @@ div[data-testid="stMetric"] { background:#FFFDF7;border:1px solid #E5E6D9;border
 .stButton>button:hover,.stDownloadButton>button:hover,.stFormSubmitButton>button:hover { background:#244F38;color:#fff;border-color:#244F38; }
 .stTabs [aria-selected="true"] { color:#315D3D !important; }
 hr { border-color:#E5E6D9; }
+
+/* GLOBAL BOTANICAL DESIGN — applies to every page, not only Dashboard */
+.main .block-container { position:relative; z-index:1; }
+.main .block-container:before,
+.main .block-container:after {
+  content:""; position:fixed; pointer-events:none; z-index:-1;
+  width:185px;height:88px;border-radius:100% 0 100% 0;
+  background:linear-gradient(135deg,#DDE8D1,#BFD3AE);opacity:.22;
+}
+.main .block-container:before { top:115px;right:-82px;transform:rotate(-24deg); }
+.main .block-container:after { bottom:48px;left:-100px;transform:rotate(24deg); }
+h1,h2,h3 { color:#244F38 !important; letter-spacing:-.35px; }
+h2, h3 { position:relative; }
+[data-testid="stForm"], [data-testid="stExpander"], [data-testid="stTabs"],
+[data-testid="stDataFrame"], [data-testid="stTable"], [data-testid="stPlotlyChart"],
+[data-testid="stAlert"] {
+  border-radius:17px !important;
+}
+[data-testid="stForm"] {
+  background:rgba(255,253,247,.82);border:1px solid #E5E6D9;
+  padding:20px 22px 16px;box-shadow:0 6px 20px rgba(37,66,43,.035);
+}
+[data-testid="stExpander"] {
+  background:#FFFDF7;border:1px solid #E5E6D9;overflow:hidden;
+}
+[data-testid="stTabs"] {
+  background:rgba(255,253,247,.72);border:1px solid #E5E6D9;
+  padding:10px 14px 14px;box-shadow:0 5px 18px rgba(37,66,43,.035);
+}
+[data-testid="stTabs"] button[role="tab"] {
+  border-radius:10px;padding:8px 13px;color:#58705A;
+}
+[data-testid="stTabs"] button[aria-selected="true"] {
+  background:#E6EDDF;color:#244F38 !important;font-weight:750;
+}
+[data-testid="stDataFrame"],[data-testid="stTable"] {
+  background:#FFFDF7;border:1px solid #E5E6D9;padding:7px;
+}
+[data-testid="stAlert"] { border:1px solid #E2E7D9; }
+[data-testid="stMetric"] {
+  background:#FFFDF7;border:1px solid #E5E6D9;border-radius:17px;
+  padding:16px 18px;box-shadow:0 6px 18px rgba(37,66,43,.04);
+}
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stTextArea"] textarea {
+  background:#FFFDF7;border-radius:10px;border-color:#DDE4D7;
+}
+[data-testid="stCheckbox"] label,[data-testid="stRadio"] label { color:#344B39; }
+[data-testid="stProgressBar"] > div > div { background:#6E8A68; }
+[data-testid="stCaptionContainer"] p { color:#778178; }
+.stDownloadButton>button { background:#E7EEDF;color:#244F38;border:1px solid #D6E2CE; }
+.stDownloadButton>button:hover { background:#D7E4CD;color:#244F38;border-color:#C4D5B9; }
+.oi-page-intro {
+  position:relative;overflow:hidden;border-radius:19px;padding:18px 22px;margin:2px 0 18px;
+  background:linear-gradient(105deg,#F0F2E7,#FFFDF7);border:1px solid #E1E6D9;
+}
+.oi-page-intro:after {
+  content:"";position:absolute;right:-24px;top:-28px;width:118px;height:60px;
+  border-radius:100% 0 100% 0;background:#C7D9B8;opacity:.55;transform:rotate(-18deg);
+}
+.oi-page-intro p { margin:0;color:#6F7B70;font-size:13px;line-height:1.6;position:relative;z-index:1; }
+.oi-page-intro strong { color:#244F38; }
+.oi-brand-panel { display:flex;align-items:center;justify-content:center; }
+.oi-brand-panel img { display:block;width:100%;max-width:275px;height:auto; }
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -332,8 +411,14 @@ PAGES = [
     "Informasi Model",
 ]
 with st.sidebar:
-    if MARK_PATH.exists():
-        st.image(str(MARK_PATH), use_container_width=True)
+    mark_uri = image_data_uri(MARK_PATH) if MARK_PATH.exists() else ""
+    if mark_uri:
+        st.markdown(
+            f'<div style="text-align:center;padding:12px 0 8px;"><img src="{mark_uri}" '
+            'style="width:132px;height:132px;object-fit:contain;border-radius:22px;'
+            'background:#FAF8F0;padding:7px;box-shadow:0 8px 24px rgba(0,0,0,.12);"></div>',
+            unsafe_allow_html=True
+        )
     st.markdown("""
       <div class="oi-name">Obesity Intelligence</div>
       <div class="oi-sub">Anthropometric & Nutrition Platform</div>
@@ -349,10 +434,12 @@ if page == "Dashboard":
     # Hero layout inspired by the approved reference: decorative brand panel + welcome panel.
     hero_left, hero_right = st.columns([1.0, 1.75], vertical_alignment="center", gap="large")
     with hero_left:
-        st.markdown('<div class="oi-brand-panel">', unsafe_allow_html=True)
-        if LOGO_PATH.exists():
-            st.image(str(LOGO_PATH), use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
+        logo_uri = image_data_uri(LOGO_PATH) if LOGO_PATH.exists() else ""
+        if logo_uri:
+            st.markdown(
+                f'<div class="oi-brand-panel"><img src="{logo_uri}" alt="Obesity Intelligence"></div>',
+                unsafe_allow_html=True
+            )
     with hero_right:
         st.markdown("""
         <div class="oi-welcome">
@@ -434,6 +521,7 @@ if page == "Dashboard":
 
 # -------------------- CLASSIFICATION --------------------
 elif page == "Klasifikasi Obesitas":
+    st.markdown("""<div class="oi-page-intro"><p><strong>Klasifikasi Obesitas</strong><br>Masukkan data antropometri untuk melihat keluaran klasifikasi model dan interpretasi IMT secara terpisah.</p></div>""", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Klasifikasi tingkat obesitas</div>', unsafe_allow_html=True)
     st.caption("Masukkan data antropometri. Sistem menampilkan kategori hasil model dan IMT yang dihitung terpisah.")
     with st.form("classification_form"):
@@ -510,6 +598,7 @@ elif page == "Klasifikasi Obesitas":
 
 # -------------------- PERSONAL RECOMMENDATIONS --------------------
 elif page == "Rekomendasi Personal":
+    st.markdown("""<div class="oi-page-intro"><p><strong>Rekomendasi Personal</strong><br>Panduan edukatif berdasarkan hasil analisis dan kategori IMT, dengan tetap memperhatikan keterbatasan interpretasi IMT.</p></div>""", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Rekomendasi personal</div>', unsafe_allow_html=True)
     r = st.session_state.latest_result
 
@@ -683,6 +772,7 @@ elif page == "Rekomendasi Personal":
 
 # -------------------- TDEE & NUTRITION --------------------
 elif page == "TDEE & Nutrisi":
+    st.markdown("""<div class="oi-page-intro"><p><strong>TDEE & Nutrisi</strong><br>Eksplorasi estimasi kebutuhan energi, protein, dan kandungan gizi makanan.</p></div>""", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">TDEE & nutrisi</div>', unsafe_allow_html=True)
     st.write("Hitung estimasi kebutuhan energi harian dan jelajahi simulasi asupan protein serta kandungan makanan.")
     profile = st.session_state.profile
@@ -966,6 +1056,7 @@ elif page == "TDEE & Nutrisi":
 
 # -------------------- HISTORY --------------------
 elif page == "Riwayat Analisis":
+    st.markdown("""<div class="oi-page-intro"><p><strong>Riwayat Analisis</strong><br>Tinjau hasil analisis yang tersimpan sementara selama sesi aplikasi aktif.</p></div>""", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Riwayat analisis sesi</div>',unsafe_allow_html=True)
     st.caption("Riwayat pada halaman ini tersimpan sementara di sesi browser, bukan database permanen.")
     if st.session_state.history:
@@ -983,6 +1074,7 @@ elif page == "Riwayat Analisis":
 
 # -------------------- EDUCATION --------------------
 elif page == "Edukasi":
+    st.markdown("""<div class="oi-page-intro"><p><strong>Edukasi Kesehatan</strong><br>Pelajari konsep obesitas, IMT, energi, protein, aktivitas fisik, dan machine learning.</p></div>""", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Edukasi kesehatan</div>', unsafe_allow_html=True)
     st.caption("Pilih topik untuk memahami konsep dasarnya. Perhitungan dan hasil personal tersedia pada menu fitur masing-masing.")
 
@@ -1123,6 +1215,7 @@ elif page == "Edukasi":
 
 # -------------------- MODEL INFORMATION --------------------
 elif page == "Informasi Model":
+    st.markdown("""<div class="oi-page-intro"><p><strong>Informasi Model</strong><br>Tinjau algoritma, data, metrik evaluasi, dan batasan penggunaan model.</p></div>""", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Informasi dan evaluasi model</div>',unsafe_allow_html=True)
     c1,c2,c3 = st.columns(3)
     c1.metric("Accuracy",f'{safe_float(metrics.get("accuracy"))*100:.2f}%')
