@@ -111,18 +111,40 @@ def calculate_bmr(age, gender, height_cm, weight_kg):
     return base + 5 if gender == "Male" else base - 161
 
 def donut_chart(labels, values, title, center_text=None):
+    # Hindari label di luar irisan karena mudah bertumpuk pada tujuh kelas,
+    # terutama ketika beberapa kelas memiliki persentase sangat kecil atau nol.
+    colors = ["#718875","#A9B9A6","#D8C9A7","#B77D62","#8C9A83","#D9DED4","#9AAB9A"]
     fig = go.Figure(data=[go.Pie(
-        labels=labels, values=values, hole=.68, sort=False,
-        marker=dict(colors=["#718875","#A9B9A6","#D8C9A7","#B77D62","#8C9A83","#D9DED4","#9AAB9A"]),
-        textinfo="label+percent", textposition="outside",
-        hovertemplate="%{label}<br>%{value}<extra></extra>",
+        labels=labels,
+        values=values,
+        hole=.66,
+        sort=False,
+        marker=dict(colors=colors[:len(labels)], line=dict(color="#F7F6F0", width=2)),
+        textinfo="percent",
+        textposition="inside",
+        insidetextorientation="horizontal",
+        hovertemplate="<b>%{label}</b><br>Proporsi keluaran: %{percent}<extra></extra>",
+        domain=dict(x=[0.02,0.62], y=[0.08,0.94]),
     )])
     fig.update_layout(
-        title=dict(text=title, x=.03, font=dict(size=16, color="#303A34")),
-        showlegend=False, height=340, margin=dict(l=20,r=20,t=55,b=20),
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        annotations=[dict(text=center_text or "", x=.5, y=.5, showarrow=False,
-                          font=dict(size=15, color="#526B58"))],
+        title=dict(text=title, x=.02, y=.98, font=dict(size=17, color="#303A34")),
+        showlegend=True,
+        legend=dict(
+            orientation="v", x=.68, xanchor="left", y=.52, yanchor="middle",
+            font=dict(size=12, color="#526B58"),
+            bgcolor="rgba(0,0,0,0)",
+            itemsizing="constant",
+        ),
+        uniformtext=dict(minsize=10, mode="hide"),
+        height=420,
+        margin=dict(l=12,r=24,t=58,b=18),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        annotations=[dict(
+            text=center_text or "Kelas",
+            x=.32, y=.51, showarrow=False,
+            font=dict(size=16, color="#526B58")
+        )],
     )
     return fig
 
@@ -357,13 +379,13 @@ elif page == "Klasifikasi Obesitas":
         y.metric("Kategori model", r["Kategori keluaran model"])
         z.metric("Keluaran tertinggi", f"{r['Probabilitas tertinggi (%)']:.1f}%")
         st.info(f"Interpretasi IMT dewasa secara terpisah: **{r['Interpretasi IMT dewasa']}**. Kategori model dan kategori IMT berasal dari pendekatan berbeda dan tidak harus identik.")
-        left,right = st.columns([1,1])
-        with left:
-            st.plotly_chart(gauge_chart(r["IMT (kg/m²)"],"Indeks Massa Tubuh"," kg/m²",maximum=45,
-                steps=[{"range":[0,18.5],"color":"#E8E2D5"},{"range":[18.5,25],"color":"#DCE8D9"},{"range":[25,30],"color":"#E9DCC2"},{"range":[30,45],"color":"#E7CFC3"}]), use_container_width=True)
-        with right:
-            st.plotly_chart(donut_chart(probs["Kategori"].tolist(),probs["Probabilitas model (%)"].tolist(),
-                "Distribusi keluaran model","Model"), use_container_width=True)
+        st.markdown("#### Indeks Massa Tubuh")
+        st.plotly_chart(gauge_chart(r["IMT (kg/m²)"],"Indeks Massa Tubuh"," kg/m²",maximum=45,
+            steps=[{"range":[0,18.5],"color":"#E8E2D5"},{"range":[18.5,25],"color":"#DCE8D9"},{"range":[25,30],"color":"#E9DCC2"},{"range":[30,45],"color":"#E7CFC3"}]),
+            use_container_width=True)
+        st.markdown("#### Distribusi keluaran model")
+        st.plotly_chart(donut_chart(probs["Kategori"].tolist(),probs["Probabilitas model (%)"].tolist(),
+            "Proporsi keluaran untuk setiap kelas","Kelas"), use_container_width=True)
         st.dataframe(probs.style.format({"Probabilitas model (%)":"{:.2f}%"}),
                      hide_index=True,use_container_width=True)
         st.caption("Persentase adalah keluaran model untuk kelas-kelas target, bukan probabilitas klinis individual dan belum tentu terkalibrasi.")
