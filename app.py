@@ -748,25 +748,19 @@ elif page == "TDEE & Nutrisi":
             }
             st.caption(goal_notes[goal])
 
-        # Callback mereset pilihan makanan sebelum Streamlit menggambar ulang
-        # widget, sehingga opsi selalu mengikuti kategori terbaru.
-        def _sync_food_item_to_category():
-            selected_category = st.session_state["food_category_select"]
-            available_items = list(food_data[selected_category].keys())
-            st.session_state["food_item_select"] = available_items[0]
-
+        # Selectbox kategori dan makanan sengaja berada di luar form agar Streamlit
+        # langsung melakukan rerun saat kategori berubah dan memperbarui pilihan makanan.
         f1, f2 = st.columns([1, 2])
         with f1:
             food_category = st.selectbox(
                 "Kategori makanan",
                 list(food_data.keys()),
                 key="food_category_select",
-                on_change=_sync_food_item_to_category,
             )
 
         food_options = list(food_data[food_category].keys())
-        # Inisialisasi awal saja; perubahan kategori ditangani callback di atas.
-        if "food_item_select" not in st.session_state:
+        # Reset pilihan makanan jika pilihan sebelumnya tidak termasuk kategori baru.
+        if st.session_state.get("food_item_select") not in food_options:
             st.session_state["food_item_select"] = food_options[0]
 
         with f2:
@@ -1045,7 +1039,6 @@ elif page == "Informasi Model":
     with st.expander("Classification report"):
         st.text(metrics.get("classification_report","Tidak tersedia pada artefak model."))
     st.warning("Dataset UCI 544 berasal dari individu di Meksiko, Peru, dan Kolombia, bukan sampel representatif Indonesia. Label target berkaitan erat dengan IMT yang diturunkan dari tinggi dan berat badan. Model mengklasifikasikan label pada dataset dan bukan memprediksi risiko kejadian obesitas di masa depan. Model belum tervalidasi untuk diagnosis atau keputusan klinis.")
-    st.caption("Sebelum presentasi, cocokkan seluruh metrik dan konfigurasi metodologi dengan hasil aktual train_model.py/artefak model.")
 
 st.divider()
 st.caption("Obesity Intelligence • Prototipe project akhir Teknologi Kedokteran • Sage & Cream Edition")
