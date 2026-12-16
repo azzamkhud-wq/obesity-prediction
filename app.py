@@ -506,26 +506,68 @@ if page == "Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
-    st.markdown('<div class="oi-section">Alur Penggunaan</div>', unsafe_allow_html=True)
-    steps = st.columns(3, gap="medium")
-    step_data = [
-        ("01", "Masukkan data", "Lengkapi parameter antropometri."),
-        ("02", "Lihat hasil", "Pelajari hasil klasifikasi dan IMT."),
-        ("03", "Pahami rekomendasi", "Eksplorasi edukasi dan kebutuhan nutrisi."),
-    ]
-    for col, (num, title, desc) in zip(steps, step_data):
-        with col:
-            st.markdown(f"""
-            <div class="oi-step">
-              <div class="oi-step-num">LANGKAH {num}</div>
-              <div class="oi-step-title">{title}</div>
-              <div class="oi-step-desc">{desc}</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
-    st.caption("Catatan: aplikasi ini merupakan prototipe edukasi. Hasil klasifikasi bukan diagnosis dan estimasi nutrisi bukan pengganti konsultasi tenaga kesehatan.")
+    st.markdown("<div style='height:24px'></div>", unsafe_allow_html=True)
+    st.markdown("""
+    <style>
+      .oi-journey-heading { margin:0 0 5px 2px;color:#214B35;font-size:25px;font-weight:800;letter-spacing:-.5px; }
+      .oi-journey-subtitle { margin:0 0 17px 2px;color:#788273;font-size:13px; }
+      .oi-journey-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+      .oi-journey-card {
+        position:relative;overflow:hidden;min-height:190px;padding:19px 19px 18px;
+        border:1px solid #E1E7D9;border-radius:20px;
+        background:linear-gradient(145deg,#F0F3E9 0%,#FFFDF7 100%);
+        box-shadow:0 8px 22px rgba(43,75,48,.055);
+      }
+      .oi-journey-card:after {
+        content:"";position:absolute;width:110px;height:54px;right:-25px;top:-22px;
+        border-radius:100% 0 100% 0;background:#C9DDBB;opacity:.78;transform:rotate(-18deg);
+        box-shadow:-24px 34px 0 -10px #B4CCA5;
+      }
+      .oi-journey-card:nth-child(2) { background:linear-gradient(145deg,#F3F1E5 0%,#FFFDF7 100%); }
+      .oi-journey-card:nth-child(2):after { background:#D8DFC3;box-shadow:-24px 34px 0 -10px #C3D1AD; }
+      .oi-journey-card:nth-child(3) { background:linear-gradient(145deg,#F4EFE5 0%,#FFFDF7 100%); }
+      .oi-journey-card:nth-child(3):after { background:#E5D9BE;box-shadow:-24px 34px 0 -10px #D3DDBF; }
+      .oi-journey-top { display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;margin-bottom:16px; }
+      .oi-journey-number { display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:#DCE8D1;color:#315B3D;font-size:13px;font-weight:850; }
+      .oi-journey-icon { display:inline-flex;align-items:center;justify-content:center;width:43px;height:43px;border-radius:14px;background:#E4ECD9;color:#456B49;font-size:23px; }
+      .oi-journey-card:nth-child(2) .oi-journey-icon { background:#EAEAD8;color:#718052; }
+      .oi-journey-card:nth-child(3) .oi-journey-icon { background:#EEE5D5;color:#8A7048; }
+      .oi-journey-title { position:relative;z-index:1;margin:0 0 7px;color:#244B34;font-size:17px;font-weight:800; }
+      .oi-journey-desc { position:relative;z-index:1;margin:0;max-width:95%;color:#69766A;font-size:12.5px;line-height:1.6; }
+      .oi-journey-note { display:flex;gap:10px;align-items:flex-start;margin-top:15px;padding:13px 15px;border:1px solid #DCE5D6;border-radius:15px;background:#EAF0E4;color:#566D56;font-size:11.5px;line-height:1.6; }
+      .oi-journey-note strong { display:block;color:#31553A;font-size:12px;margin-bottom:2px; }
+      .oi-journey-note-icon { flex:0 0 25px;width:25px;height:25px;border-radius:9px;background:#D8E5CF;display:flex;align-items:center;justify-content:center;color:#426847;font-weight:800; }
+      @media(max-width:760px) {
+        .oi-journey-grid { grid-template-columns:1fr;gap:11px; }
+        .oi-journey-card { min-height:0;padding:16px; }
+      }
+    </style>
+    <section aria-label="Alur penggunaan Obesity Intelligence">
+      <div class="oi-journey-heading">Alur Penggunaan</div>
+      <div class="oi-journey-subtitle">Tiga langkah mudah untuk menggunakan Obesity Intelligence.</div>
+      <div class="oi-journey-grid">
+        <article class="oi-journey-card">
+          <div class="oi-journey-top"><span class="oi-journey-number">01</span><span class="oi-journey-icon">▤</span></div>
+          <h3 class="oi-journey-title">Masukkan Data</h3>
+          <p class="oi-journey-desc">Lengkapi parameter antropometri untuk memulai analisis.</p>
+        </article>
+        <article class="oi-journey-card">
+          <div class="oi-journey-top"><span class="oi-journey-number">02</span><span class="oi-journey-icon">◉</span></div>
+          <h3 class="oi-journey-title">Lihat Hasil</h3>
+          <p class="oi-journey-desc">Pelajari hasil klasifikasi model dan status IMT.</p>
+        </article>
+        <article class="oi-journey-card">
+          <div class="oi-journey-top"><span class="oi-journey-number">03</span><span class="oi-journey-icon">❋</span></div>
+          <h3 class="oi-journey-title">Pahami Rekomendasi</h3>
+          <p class="oi-journey-desc">Eksplorasi edukasi kesehatan dan estimasi kebutuhan nutrisi.</p>
+        </article>
+      </div>
+      <div class="oi-journey-note">
+        <span class="oi-journey-note-icon">i</span>
+        <div><strong>Informasi Penting</strong>Aplikasi ini merupakan prototipe edukasi. Hasil klasifikasi bukan diagnosis dan estimasi nutrisi bukan pengganti konsultasi tenaga kesehatan.</div>
+      </div>
+    </section>
+    """, unsafe_allow_html=True)
 
 
 # -------------------- CLASSIFICATION --------------------
