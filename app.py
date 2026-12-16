@@ -12,6 +12,7 @@ APP_DIR = Path(__file__).parent
 ASSET_DIR = APP_DIR / "assets"
 LOGO_PATH = ASSET_DIR / "logo_obesity_intelligence.png"
 ICON_PATH = ASSET_DIR / "logo_icon.png"
+MARK_PATH = ASSET_DIR / "logo_mark.png"
 
 st.set_page_config(
     page_title="Obesity Intelligence",
@@ -41,7 +42,87 @@ st.markdown("""
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#D5E1D1 !important; }
 .oi-name { color:#FFFFFF; font-size:19px;font-weight:800;letter-spacing:.15px; }
 .oi-sub { color:#D5E1D1;font-size:11px;margin-top:4px; }
-.oi-welcome { background:linear-gradient(120deg,#F1F1E5 0%,#FFFDF6 100%); border:1px solid #E2E5D8; border-radius:24px; padding:30px 32px; min-height:220px; display:flex; flex-direction:column; justify-content:center; }
+.oi-welcome {
+  background:linear-gradient(120deg,#F1F1E5 0%,#FFFDF6 100%);
+  border:1px solid #E2E5D8; border-radius:24px; padding:30px 32px;
+  min-height:220px; display:flex; flex-direction:column; justify-content:center;
+  position:relative; overflow:hidden; isolation:isolate;
+}
+.oi-welcome:before, .oi-welcome:after {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  width:150px; height:72px; background:#DCE8CC; opacity:.9;
+  border-radius:100% 0 100% 0; transform:rotate(-18deg);
+}
+.oi-welcome:before { top:-28px; right:-35px; }
+.oi-welcome:after { bottom:-42px; left:-30px; width:175px; height:82px; background:#B9D0A8; transform:rotate(18deg); }
+.oi-welcome h1, .oi-welcome p, .oi-welcome .oi-eyebrow { position:relative; z-index:1; }
+
+.stApp:before {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.23;
+  background:
+    radial-gradient(ellipse 220px 95px at 100% 8%, #D8E5C8 0 48%, transparent 50%),
+    radial-gradient(ellipse 170px 75px at 0% 88%, #C6D9B8 0 48%, transparent 50%),
+    radial-gradient(ellipse 125px 55px at 97% 58%, #E4EBD8 0 48%, transparent 50%);
+}
+.main .block-container { position:relative; z-index:1; padding-top:2rem; padding-bottom:3rem; max-width:1500px; }
+[data-testid="stSidebar"] [data-testid="stImage"] img {
+  width:132px; height:132px; object-fit:contain; border-radius:24px;
+  background:#FAF8F0; padding:7px; box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.oi-brand-panel {
+  position:relative; overflow:hidden; min-height:320px; border-radius:26px;
+  background:linear-gradient(145deg,#F4F2E6 0%,#FFFDF7 58%,#E8EEDF 100%);
+  border:1px solid #E0E5D7; display:flex; align-items:center; justify-content:center;
+  padding:24px; box-shadow:0 12px 32px rgba(41,72,48,.07);
+}
+.oi-brand-panel:before,.oi-brand-panel:after {
+  content:""; position:absolute; border-radius:100% 0 100% 0; pointer-events:none;
+  background:#BFD3AE; opacity:.75; transform:rotate(-25deg);
+}
+.oi-brand-panel:before { width:190px;height:95px;top:-42px;left:-52px; }
+.oi-brand-panel:after { width:210px;height:100px;bottom:-48px;right:-48px;background:#D6E2C8;transform:rotate(22deg); }
+.oi-brand-panel img { position:relative; z-index:1; width:100%; max-width:265px; filter:drop-shadow(0 8px 10px rgba(38,67,43,.08)); }
+.oi-welcome { box-shadow:0 12px 32px rgba(41,72,48,.07); }
+.oi-welcome:before { width:190px;height:92px;top:-36px;right:-35px;background:#C9DAB9; }
+.oi-welcome:after { width:220px;height:105px;bottom:-48px;left:-38px;background:#AFC99E; }
+.oi-section { font-size:23px; letter-spacing:-.35px; }
+.oi-feature {
+  position:relative; overflow:hidden; min-height:188px; padding:22px 20px 20px;
+  border-radius:20px; box-shadow:0 8px 24px rgba(37,66,43,.055);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.oi-feature:after {
+  content:""; position:absolute; width:105px;height:65px;right:-30px;top:-25px;
+  border-radius:100% 0 100% 0;background:var(--feature-accent,#E1EAD8);opacity:.72;
+  transform:rotate(-20deg);
+}
+.oi-feature:hover { transform:translateY(-4px); box-shadow:0 14px 28px rgba(37,66,43,.10); }
+.oi-feature-icon {
+  position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+  width:48px;height:48px;border-radius:15px;background:var(--feature-icon-bg,#E8EEDF);
+  color:#315B3C;font-size:26px;margin-bottom:17px;
+}
+.oi-feature-title { position:relative;z-index:1;font-size:16px;margin-bottom:8px; }
+.oi-feature-desc { position:relative;z-index:1;font-size:12.5px;line-height:1.65; }
+.oi-insight-band {
+  position:relative;overflow:hidden;border-radius:22px;padding:22px 26px;
+  background:linear-gradient(105deg,#244F38,#47744D);color:#F9F8EF;
+  box-shadow:0 10px 25px rgba(36,79,56,.15);
+}
+.oi-insight-band:after {
+  content:"";position:absolute;width:180px;height:90px;right:-25px;bottom:-35px;
+  border-radius:100% 0 100% 0;background:#AFC99E;opacity:.35;transform:rotate(18deg);
+}
+.oi-insight-title {font-size:17px;font-weight:800;color:#fff;margin-bottom:5px;}
+.oi-insight-copy {font-size:12.5px;line-height:1.6;color:#E7EEDF;}
+.oi-step {
+  background:#FFFDF7;border:1px solid #E5E6D9;border-radius:15px;padding:15px;
+  min-height:92px;box-shadow:0 4px 14px rgba(37,66,43,.035);
+}
+.oi-step-num {font-size:11px;font-weight:800;color:#78916D;letter-spacing:1px;}
+.oi-step-title {font-size:13px;font-weight:800;color:#294C34;margin-top:5px;}
+.oi-step-desc {font-size:11px;color:#758078;margin-top:3px;}
+
 .oi-eyebrow { color:#64805D;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800; }
 .oi-welcome h1 { color:#193F2C;font-size:34px;line-height:1.15;margin:9px 0 10px; }
 .oi-welcome p { color:#637267;font-size:15px;line-height:1.65;margin:0; }
@@ -251,8 +332,8 @@ PAGES = [
     "Informasi Model",
 ]
 with st.sidebar:
-    if ICON_PATH.exists():
-        st.image(str(ICON_PATH), use_container_width=True)
+    if MARK_PATH.exists():
+        st.image(str(MARK_PATH), use_container_width=True)
     st.markdown("""
       <div class="oi-name">Obesity Intelligence</div>
       <div class="oi-sub">Anthropometric & Nutrition Platform</div>
@@ -265,22 +346,29 @@ with st.sidebar:
 
 # -------------------- DASHBOARD --------------------
 if page == "Dashboard":
-    # Logo yang sudah disetujui tetap digunakan; perubahan hanya pada layout visual.
-    hero_left, hero_right = st.columns([1.05, 2.2], vertical_alignment="center", gap="large")
+    # Hero layout inspired by the approved reference: decorative brand panel + welcome panel.
+    hero_left, hero_right = st.columns([1.0, 1.75], vertical_alignment="center", gap="large")
     with hero_left:
+        st.markdown('<div class="oi-brand-panel">', unsafe_allow_html=True)
         if LOGO_PATH.exists():
             st.image(str(LOGO_PATH), use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
     with hero_right:
         st.markdown("""
         <div class="oi-welcome">
           <div class="oi-eyebrow">AI-BASED OBESITY ASSESSMENT & NUTRITION MANAGEMENT</div>
-          <h1>Selamat Datang di<br>Obesity Intelligence</h1>
-          <p>Platform edukasi untuk memahami klasifikasi obesitas, status antropometri,
-          kebutuhan energi, dan nutrisi melalui satu aplikasi yang terintegrasi.</p>
+          <h1>Kenali Tubuhmu.<br><span style="color:#6E8A68">Pahami Nutrisimu.</span></h1>
+          <p>Selamat datang di Obesity Intelligence, platform edukasi untuk memahami klasifikasi obesitas,
+          status antropometri, kebutuhan energi, dan nutrisi melalui pengalaman yang terintegrasi.</p>
+          <div style="margin-top:20px;display:flex;gap:9px;flex-wrap:wrap;">
+            <span style="background:#E4EBDD;color:#315B3C;padding:7px 12px;border-radius:30px;font-size:11px;font-weight:700;">✦ Machine Learning</span>
+            <span style="background:#F1EBDD;color:#806B43;padding:7px 12px;border-radius:30px;font-size:11px;font-weight:700;">◎ Antropometri</span>
+            <span style="background:#E8EEDF;color:#315B3C;padding:7px 12px;border-radius:30px;font-size:11px;font-weight:700;">♧ Nutrition Insight</span>
+          </div>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Ringkasan Aplikasi</div>', unsafe_allow_html=True)
     st.caption("Gambaran singkat sistem dan aktivitas analisis pada sesi ini.")
     m1, m2, m3 = st.columns(3, gap="medium")
@@ -293,31 +381,55 @@ if page == "Dashboard":
         st.metric("Analisis sesi ini", len(st.session_state.history),
                   help="Jumlah analisis yang tersimpan sementara selama sesi aktif.")
 
-    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
     st.markdown('<div class="oi-section">Jelajahi Fitur</div>', unsafe_allow_html=True)
-    st.caption("Pilih fitur melalui navigasi di sebelah kiri untuk mulai menggunakan aplikasi.")
+    st.caption("Semua kebutuhan analisis dan edukasi tersedia dalam satu ruang kerja.")
     feature_cols = st.columns(4, gap="medium")
     feature_cards = [
-        ("▥", "Prediksi Obesitas", "Klasifikasi tingkat obesitas menggunakan model Random Forest."),
-        ("◎", "Analisis Antropometri", "Interpretasi IMT dan parameter antropometri."),
-        ("✚", "Kebutuhan Nutrisi", "Estimasi energi, TDEE, dan simulasi kebutuhan protein."),
-        ("▤", "Edukasi Kesehatan", "Materi obesitas, nutrisi, aktivitas, dan machine learning."),
+        ("▥", "Prediksi Obesitas", "Klasifikasi tingkat obesitas menggunakan model Random Forest.", "#E4EEDD", "#D6E4CE"),
+        ("◎", "Analisis Antropometri", "Interpretasi IMT dan pemahaman status antropometri.", "#F2EBDD", "#EDE0C9"),
+        ("✚", "Kebutuhan Nutrisi", "Estimasi energi, TDEE, dan simulasi kebutuhan protein.", "#E7EEF0", "#D6E4E7"),
+        ("❋", "Edukasi Kesehatan", "Materi obesitas, nutrisi, aktivitas, dan machine learning.", "#F0E8E5", "#EBDAD3"),
     ]
-    for col, (icon, title, description) in zip(feature_cols, feature_cards):
+    for col, (icon, title, description, icon_bg, accent) in zip(feature_cols, feature_cards):
         with col:
             st.markdown(f"""
-            <div class="oi-feature">
+            <div class="oi-feature" style="--feature-icon-bg:{icon_bg};--feature-accent:{accent};">
               <div class="oi-feature-icon">{icon}</div>
               <div class="oi-feature-title">{title}</div>
               <div class="oi-feature-desc">{description}</div>
             </div>
             """, unsafe_allow_html=True)
 
-    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
-    st.caption(
-        "Catatan: aplikasi ini merupakan prototipe edukasi. Hasil klasifikasi bukan diagnosis "
-        "dan estimasi nutrisi bukan pengganti konsultasi tenaga kesehatan."
-    )
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+    st.markdown("""
+    <div class="oi-insight-band">
+      <div class="oi-insight-title">Dari data menjadi pemahaman kesehatan</div>
+      <div class="oi-insight-copy">Gunakan hasil klasifikasi sebagai titik awal untuk memahami status antropometri,
+      kemudian pelajari kebutuhan energi dan nutrisi secara lebih menyeluruh.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+    st.markdown('<div class="oi-section">Alur Penggunaan</div>', unsafe_allow_html=True)
+    steps = st.columns(3, gap="medium")
+    step_data = [
+        ("01", "Masukkan data", "Lengkapi parameter antropometri."),
+        ("02", "Lihat hasil", "Pelajari hasil klasifikasi dan IMT."),
+        ("03", "Pahami rekomendasi", "Eksplorasi edukasi dan kebutuhan nutrisi."),
+    ]
+    for col, (num, title, desc) in zip(steps, step_data):
+        with col:
+            st.markdown(f"""
+            <div class="oi-step">
+              <div class="oi-step-num">LANGKAH {num}</div>
+              <div class="oi-step-title">{title}</div>
+              <div class="oi-step-desc">{desc}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+    st.caption("Catatan: aplikasi ini merupakan prototipe edukasi. Hasil klasifikasi bukan diagnosis dan estimasi nutrisi bukan pengganti konsultasi tenaga kesehatan.")
 
 
 # -------------------- CLASSIFICATION --------------------
