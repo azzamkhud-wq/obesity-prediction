@@ -150,16 +150,36 @@ div[data-testid="stMetric"] { background:#FFFDF7;border:1px solid #E5E6D9;border
 .stTabs [aria-selected="true"] { color:#315D3D !important; }
 hr { border-color:#E5E6D9; }
 
-/* GLOBAL BOTANICAL DESIGN — applies to every page, not only Dashboard */
-.main .block-container { position:relative; z-index:1; }
+/* GLOBAL BOTANICAL DESIGN — bold leaf shapes and soft waves on EVERY page */
+.main .block-container {
+  position:relative; z-index:1; max-width:1500px;
+  padding-top:2rem; padding-bottom:3.2rem;
+}
+.stApp {
+  background-color:#FAF8F0;
+  background-image:
+    radial-gradient(ellipse 260px 105px at 100% 0%, rgba(190,211,174,.34) 0 55%, transparent 56%),
+    radial-gradient(ellipse 210px 92px at 0% 100%, rgba(190,211,174,.28) 0 55%, transparent 56%),
+    radial-gradient(ellipse 150px 68px at 100% 58%, rgba(220,232,207,.30) 0 55%, transparent 56%),
+    radial-gradient(ellipse 170px 74px at 0% 38%, rgba(225,234,216,.24) 0 55%, transparent 56%);
+  background-attachment:fixed;
+}
 .main .block-container:before,
 .main .block-container:after {
-  content:""; position:fixed; pointer-events:none; z-index:-1;
-  width:185px;height:88px;border-radius:100% 0 100% 0;
-  background:linear-gradient(135deg,#DDE8D1,#BFD3AE);opacity:.22;
+  content:""; position:fixed; pointer-events:none; z-index:0;
+  width:210px;height:98px;border-radius:100% 0 100% 0;
+  background:linear-gradient(135deg,#DCE8CF 0%,#B7CEA6 100%);
+  opacity:.48;filter:blur(.15px);
 }
-.main .block-container:before { top:115px;right:-82px;transform:rotate(-24deg); }
-.main .block-container:after { bottom:48px;left:-100px;transform:rotate(24deg); }
+.main .block-container:before {
+  top:105px;right:-95px;transform:rotate(-25deg);
+  box-shadow:-44px 58px 0 -18px rgba(157,188,139,.55),-83px 108px 0 -35px rgba(205,221,190,.75);
+}
+.main .block-container:after {
+  bottom:28px;left:-105px;transform:rotate(25deg);
+  box-shadow:44px -58px 0 -18px rgba(157,188,139,.48),83px -108px 0 -35px rgba(205,221,190,.68);
+}
+.main .block-container > div { position:relative; z-index:1; }
 h1,h2,h3 { color:#244F38 !important; letter-spacing:-.35px; }
 h2, h3 { position:relative; }
 [data-testid="stForm"], [data-testid="stExpander"], [data-testid="stTabs"],
@@ -203,12 +223,22 @@ h2, h3 { position:relative; }
 .stDownloadButton>button { background:#E7EEDF;color:#244F38;border:1px solid #D6E2CE; }
 .stDownloadButton>button:hover { background:#D7E4CD;color:#244F38;border-color:#C4D5B9; }
 .oi-page-intro {
-  position:relative;overflow:hidden;border-radius:19px;padding:18px 22px;margin:2px 0 18px;
-  background:linear-gradient(105deg,#F0F2E7,#FFFDF7);border:1px solid #E1E6D9;
+  position:relative;overflow:hidden;border-radius:21px;padding:21px 25px;margin:2px 0 20px;
+  min-height:82px;
+  background:linear-gradient(110deg,#F0F2E7 0%,#FFFDF7 62%,#F5F5E9 100%);
+  border:1px solid #E1E6D9;box-shadow:0 7px 20px rgba(37,66,43,.045);
+}
+.oi-page-intro:before,.oi-page-intro:after {
+  content:"";position:absolute;pointer-events:none;border-radius:100% 0 100% 0;
+}
+.oi-page-intro:before {
+  width:145px;height:70px;right:-26px;top:-30px;
+  background:#C7D9B8;opacity:.72;transform:rotate(-18deg);
+  box-shadow:-36px 42px 0 -15px #AFC99E;
 }
 .oi-page-intro:after {
-  content:"";position:absolute;right:-24px;top:-28px;width:118px;height:60px;
-  border-radius:100% 0 100% 0;background:#C7D9B8;opacity:.55;transform:rotate(-18deg);
+  width:175px;height:65px;left:-75px;bottom:-49px;
+  background:#DDE8D1;opacity:.85;transform:rotate(18deg);
 }
 .oi-page-intro p { margin:0;color:#6F7B70;font-size:13px;line-height:1.6;position:relative;z-index:1; }
 .oi-page-intro strong { color:#244F38; }
@@ -427,7 +457,14 @@ with st.sidebar:
     page = st.radio("NAVIGASI UTAMA", PAGES)
     st.divider()
     st.caption("PROTOTIPE • TEKNOLOGI KEDOKTERAN")
-    st.warning("Hindari memasukkan nama lengkap, NIK, nomor telepon, atau identitas pasien.")
+    st.markdown("""
+      <div style="margin-top:14px;padding:13px 14px;border-radius:13px;
+                  background:#F4EEDB;border:1px solid #D8D0B8;color:#35523D;
+                  font-size:11px;line-height:1.55;">
+        <div style="font-weight:800;color:#294B35;margin-bottom:5px;">ⓘ Catatan Privasi</div>
+        Hindari memasukkan nama lengkap, NIK, nomor telepon, atau identitas pasien.
+      </div>
+    """, unsafe_allow_html=True)
 
 # -------------------- DASHBOARD --------------------
 if page == "Dashboard":
