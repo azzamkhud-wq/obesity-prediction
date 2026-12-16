@@ -109,6 +109,91 @@ h1,h2,h3 { color:#214D35 !important; letter-spacing:-.35px; }
 }
 [data-testid="stSidebar"] hr { border-color:rgba(255,255,255,.18); }
 
+/* SIDEBAR NAVIGATION — compact, uniform botanical menu */
+[data-testid="stSidebar"] [data-testid="stRadio"] {
+  width:100% !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] > label {
+  margin:15px 0 10px !important;
+  padding:0 3px !important;
+  letter-spacing:1.1px !important;
+  font-size:10px !important;
+  color:#DCE8D8 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:7px !important;
+  width:100% !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  box-sizing:border-box !important;
+  display:flex !important;
+  align-items:center !important;
+  width:100% !important;
+  min-height:47px !important;
+  padding:9px 13px !important;
+  margin:0 !important;
+  border:1px solid rgba(226,238,220,.13) !important;
+  border-radius:13px !important;
+  background:rgba(255,255,255,.045) !important;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+  background:rgba(255,255,255,.105) !important;
+  border-color:rgba(226,238,220,.25) !important;
+  transform:translateX(2px);
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
+  display:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:last-child {
+  display:flex !important;
+  align-items:center !important;
+  gap:11px !important;
+  width:100% !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:last-child:before {
+  content:"";
+  display:inline-flex;
+  flex:0 0 25px;
+  width:25px;height:25px;
+  align-items:center;justify-content:center;
+  border-radius:8px;
+  background:rgba(224,236,216,.12);
+  color:#EAF1E4;
+  font-size:13px;font-weight:800;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(1) > div:last-child:before { content:"⌂"; }
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(2) > div:last-child:before { content:"▥"; }
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(3) > div:last-child:before { content:"✳"; }
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(4) > div:last-child:before { content:"＋"; }
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(5) > div:last-child:before { content:"◷"; }
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(6) > div:last-child:before { content:"▤"; }
+[data-testid="stSidebar"] [role="radiogroup"] label:nth-child(7) > div:last-child:before { content:"ⓘ"; }
+[data-testid="stSidebar"] [role="radiogroup"] label p {
+  margin:0 !important;
+  color:#F4F5EC !important;
+  font-size:13px !important;
+  font-weight:550 !important;
+  line-height:1.25 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background:#E2EBCF !important;
+  border-color:#E2EBCF !important;
+  box-shadow:0 4px 12px rgba(8,35,19,.12) !important;
+  transform:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {
+  color:#244A32 !important;
+  font-weight:800 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) > div:last-child:before {
+  color:#F8FAF2;
+  background:#527A50;
+}
+
+
 /* Leaf-shaped page title banner used on all feature pages */
 .oi-page-intro {
  position:relative;overflow:hidden;isolation:isolate;
