@@ -310,6 +310,72 @@ h1,h2,h3 { color:#214D35 !important; letter-spacing:-.35px; }
 }
 [data-testid="stAlert"] { border-radius:14px;border:1px solid #E1E7D9; }
 hr { border-color:#E5E8DE; }
+
+/* FINAL SIDEBAR CLEANUP — plain aligned text, no mini-logo/icon tiles or outlined boxes */
+[data-testid="stSidebar"] [role="radiogroup"] {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:5px !important;
+  width:100% !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] > label {
+  display:flex !important;
+  align-items:center !important;
+  width:100% !important;
+  min-width:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  min-height:44px !important;
+  margin:0 !important;
+  padding:10px 14px !important;
+  border:1px solid transparent !important;
+  border-radius:11px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transform:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] > label:hover {
+  background:rgba(240,246,235,.09) !important;
+  border-color:transparent !important;
+  transform:none !important;
+}
+/* Remove native radio controls and the decorative pseudo-icons added in the prior pass */
+[data-testid="stSidebar"] [role="radiogroup"] input {
+  display:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
+  display:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:last-child {
+  display:block !important;
+  width:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:last-child:before {
+  content:none !important;
+  display:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label p {
+  margin:0 !important;
+  padding:0 !important;
+  color:#F3F4EA !important;
+  font-size:13px !important;
+  font-weight:500 !important;
+  line-height:1.35 !important;
+  white-space:normal !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background:#E2EBCF !important;
+  border-color:#E2EBCF !important;
+  box-shadow:none !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {
+  color:#244A32 !important;
+  font-weight:800 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
