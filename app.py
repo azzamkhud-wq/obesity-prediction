@@ -8,14 +8,19 @@ from io import BytesIO
 import json
 import html
 
+APP_DIR = Path(__file__).parent
+ASSET_DIR = APP_DIR / "assets"
+LOGO_PATH = ASSET_DIR / "logo_obesity_intelligence.png"
+ICON_PATH = ASSET_DIR / "logo_icon.png"
+
 st.set_page_config(
     page_title="Obesity Intelligence",
-    page_icon="🌿",
+    page_icon=str(ICON_PATH) if ICON_PATH.exists() else "🌿",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-MODEL_PATH = Path(__file__).parent / "obesity_rf_model.joblib"
+MODEL_PATH = APP_DIR / "obesity_rf_model.joblib"
 
 # -------------------- THEME --------------------
 st.markdown("""
@@ -26,11 +31,10 @@ st.markdown("""
 [data-testid="stSidebar"] { background:#E7EDE4; border-right:1px solid #D8E1D6; }
 [data-testid="stSidebar"] * { color:#303A34; }
 .oi-brand { padding:8px 2px 18px; }
-.oi-mark { display:inline-flex; align-items:center; justify-content:center;
- width:42px;height:42px;border-radius:13px;background:#718875;color:white;
- font-size:22px;margin-bottom:10px; }
+.oi-brand img { width:100%; max-width:190px; height:auto; display:block; margin:0 auto 8px; border-radius:12px; }
 .oi-name { font-size:19px;font-weight:750;letter-spacing:.2px; }
 .oi-sub { color:#68756B;font-size:12px;margin-top:3px; }
+.oi-dashboard-logo { width:100%; max-width:220px; height:auto; display:block; margin:auto; }
 .oi-hero { background:linear-gradient(115deg,#E5ECE3 0%,#F1F0E7 100%);
  border:1px solid #DCE4D9;border-radius:22px;padding:28px 30px;margin:4px 0 22px; }
 .oi-eyebrow { color:#647A68;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:700; }
@@ -170,7 +174,7 @@ def safe_float(value, default=0):
 def make_pdf(result, probabilities=None, nutrition=None):
     try:
         from reportlab.lib.pagesizes import A4
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as PDFImage
         from reportlab.lib import colors
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib.units import mm
@@ -184,7 +188,13 @@ def make_pdf(result, probabilities=None, nutrition=None):
                               textColor=colors.HexColor("#526B58"), spaceAfter=8))
     styles.add(ParagraphStyle(name="OISub", parent=styles["Heading2"],
                               textColor=colors.HexColor("#526B58"), spaceBefore=12))
-    story = [Paragraph("Obesity Intelligence", styles["OIHeading"]),
+    brand_cells = []
+    if ICON_PATH.exists():
+        brand_cells.append(PDFImage(str(ICON_PATH), width=19*mm, height=19*mm))
+    brand_cells.append(Paragraph("Obesity Intelligence", styles["OIHeading"]))
+    brand_table = Table([brand_cells], colWidths=([22*mm, 138*mm] if len(brand_cells) == 2 else [160*mm]))
+    brand_table.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("LEFTPADDING", (0,0), (-1,-1), 0), ("RIGHTPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 2)]))
+    story = [brand_table,
              Paragraph("Laporan demonstrasi analisis antropometri", styles["Normal"]),
              Spacer(1, 8), Paragraph("Hasil klasifikasi", styles["OISub"])]
     rows = [["Parameter", "Hasil"]]
@@ -239,12 +249,11 @@ PAGES = [
     "Informasi Model",
 ]
 with st.sidebar:
+    if ICON_PATH.exists():
+        st.image(str(ICON_PATH), use_container_width=True)
     st.markdown("""
-    <div class="oi-brand">
-      <div class="oi-mark">🌿</div>
       <div class="oi-name">Obesity Intelligence</div>
       <div class="oi-sub">Anthropometric & Nutrition Platform</div>
-    </div>
     """, unsafe_allow_html=True)
     st.divider()
     page = st.radio("NAVIGASI UTAMA", PAGES)
@@ -254,23 +263,26 @@ with st.sidebar:
 
 # -------------------- DASHBOARD --------------------
 if page == "Dashboard":
-    st.markdown("""
-    <div style="
-        background:linear-gradient(120deg,#E8EEE5 0%,#F5F3EB 100%);
-        border:1px solid #DCE4D9;border-radius:18px;
-        padding:26px 28px;margin:4px 0 22px 0;">
-        <div style="font-size:11px;letter-spacing:1.4px;font-weight:700;color:#718875;">
-            TEKNOLOGI KEDOKTERAN
+    hero_left, hero_right = st.columns([1, 2.3], vertical_alignment="center")
+    with hero_left:
+        if LOGO_PATH.exists():
+            st.image(str(LOGO_PATH), use_container_width=True)
+    with hero_right:
+        st.markdown("""
+        <div style="background:linear-gradient(120deg,#E8EEE5 0%,#F5F3EB 100%);
+            border:1px solid #DCE4D9;border-radius:18px;padding:26px 28px;margin:4px 0 22px 0;">
+            <div style="font-size:11px;letter-spacing:1.4px;font-weight:700;color:#718875;">
+                TEKNOLOGI KEDOKTERAN
+            </div>
+            <div style="font-size:27px;line-height:1.2;font-weight:750;color:#303A34;margin:8px 0;">
+                Obesity Intelligence
+            </div>
+            <div style="font-size:14px;line-height:1.6;color:#68756B;max-width:680px;">
+                Platform klasifikasi antropometri dan edukasi untuk membantu memahami
+                status berat badan, kebutuhan energi, serta nutrisi.
+            </div>
         </div>
-        <div style="font-size:30px;line-height:1.2;font-weight:750;color:#303A34;margin:8px 0;">
-            Obesity Intelligence
-        </div>
-        <div style="font-size:14px;line-height:1.6;color:#68756B;max-width:680px;">
-            Platform klasifikasi antropometri dan edukasi untuk membantu memahami
-            status berat badan, kebutuhan energi, serta nutrisi.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
     st.markdown("#### Ringkasan")
     m1, m2, m3 = st.columns(3, gap="medium")
