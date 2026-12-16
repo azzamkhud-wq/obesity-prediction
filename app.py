@@ -571,19 +571,21 @@ elif page == "Rekomendasi Personal":
 # -------------------- TDEE & NUTRITION --------------------
 elif page == "TDEE & Nutrisi":
     st.markdown('<div class="oi-section">TDEE & nutrisi</div>', unsafe_allow_html=True)
-    st.write("Estimasi BMR menggunakan persamaan Mifflin–St Jeor; TDEE dihitung dengan faktor aktivitas.")
+    st.write("Hitung estimasi kebutuhan energi harian dan jelajahi simulasi asupan protein serta kandungan makanan.")
     profile = st.session_state.profile
     defaults_n = profile or {"age":21,"gender":"Male","height_cm":170.0,"weight_kg":70.0}
+
     with st.form("nutrition_form"):
-        c1,c2 = st.columns(2)
+        st.markdown("#### Data untuk perhitungan")
+        c1, c2 = st.columns(2)
         with c1:
-            n_age = st.number_input("Usia (tahun)",18,100,int(defaults_n["age"]),key="n_age")
-            n_gender = st.selectbox("Jenis kelamin",["Male","Female"],
+            n_age = st.number_input("Usia (tahun)", 18, 100, int(defaults_n["age"]), key="n_age")
+            n_gender = st.selectbox("Jenis kelamin", ["Male","Female"],
                 index=0 if defaults_n["gender"]=="Male" else 1,
-                format_func=lambda x:"Laki-laki" if x=="Male" else "Perempuan",key="n_gender")
-            n_height = st.number_input("Tinggi badan (cm)",100.0,230.0,float(defaults_n["height_cm"]),.5,key="n_height")
+                format_func=lambda x:"Laki-laki" if x=="Male" else "Perempuan", key="n_gender")
+            n_height = st.number_input("Tinggi badan (cm)", 100.0, 230.0, float(defaults_n["height_cm"]), .5, key="n_height")
         with c2:
-            n_weight = st.number_input("Berat badan (kg)",25.0,250.0,float(defaults_n["weight_kg"]),.5,key="n_weight")
+            n_weight = st.number_input("Berat badan (kg)", 25.0, 250.0, float(defaults_n["weight_kg"]), .5, key="n_weight")
             activity = {
                 "Sedentari (minim aktivitas)":1.2,
                 "Ringan (olahraga 1–3 hari/minggu)":1.375,
@@ -591,13 +593,14 @@ elif page == "TDEE & Nutrisi":
                 "Tinggi (olahraga 6–7 hari/minggu)":1.725,
                 "Sangat tinggi (aktivitas berat)":1.9,
             }
-            activity_label = st.selectbox("Tingkat aktivitas",list(activity.keys()))
-        calc = st.form_submit_button("Hitung kebutuhan energi & protein",use_container_width=True)
+            activity_label = st.selectbox("Tingkat aktivitas", list(activity.keys()))
+        calc = st.form_submit_button("Hitung kebutuhan energi & protein", use_container_width=True)
+
     if calc:
-        bmr = calculate_bmr(n_age,n_gender,n_height,n_weight)
-        tdee = bmr*activity[activity_label]
+        bmr = calculate_bmr(n_age, n_gender, n_height, n_weight)
+        tdee = bmr * activity[activity_label]
         n = {
-            "BMR":round(bmr),"TDEE":round(tdee),
+            "BMR":round(bmr), "TDEE":round(tdee),
             "Defisit (simulasi)":f"{round(tdee-500):,}–{round(tdee-350):,} kkal/hari",
             "Maintenance":f"{round(tdee):,} kkal/hari",
             "Surplus (simulasi)":f"{round(tdee+350):,}–{round(tdee+500):,} kkal/hari",
@@ -608,43 +611,136 @@ elif page == "TDEE & Nutrisi":
         }
         st.session_state.nutrition_result = n
         st.session_state.nutrition_inputs = {"age":n_age,"gender":n_gender,"height_cm":n_height,"weight_kg":n_weight}
+        st.session_state.food_log = []
+
     if st.session_state.nutrition_result:
         n = st.session_state.nutrition_result
+        tdee_value = float(n["TDEE"])
         st.divider()
-        p,q = st.columns(2)
-        p.metric("BMR",f'{n["BMR"]:,} kkal/hari')
-        q.metric("TDEE",f'{n["TDEE"]:,} kkal/hari')
-        st.markdown("#### Simulasi energi harian")
-        energy_values = [n["TDEE"]-425,n["TDEE"],n["TDEE"]+425]
-        ecols = st.columns(3)
-        for col,label,val in zip(ecols,["Defisit*","Maintenance","Surplus*"],energy_values):
+        st.markdown("### Ringkasan kebutuhan energi")
+        m1, m2 = st.columns(2)
+        with m1:
+            st.markdown(f"""
+            <div style="background:#E9EFE7;border:1px solid #DCE6DA;border-radius:17px;padding:18px 20px;">
+                <div style="font-size:12px;letter-spacing:1px;font-weight:700;color:#58745D;">BMR · ENERGI SAAT ISTIRAHAT</div>
+                <div style="font-size:31px;font-weight:750;color:#35483A;margin-top:5px;">{n["BMR"]:,}</div>
+                <div style="font-size:13px;color:#68766A;">kkal per hari</div>
+                <div style="font-size:12px;color:#68766A;margin-top:8px;">Energi untuk mempertahankan fungsi dasar tubuh saat istirahat.</div>
+            </div>""", unsafe_allow_html=True)
+        with m2:
+            st.markdown(f"""
+            <div style="background:#F1EDE1;border:1px solid #E9E1CF;border-radius:17px;padding:18px 20px;">
+                <div style="font-size:12px;letter-spacing:1px;font-weight:700;color:#88764E;">TDEE · TOTAL ENERGI HARIAN</div>
+                <div style="font-size:31px;font-weight:750;color:#35483A;margin-top:5px;">{n["TDEE"]:,}</div>
+                <div style="font-size:13px;color:#68766A;">kkal per hari</div>
+                <div style="font-size:12px;color:#68766A;margin-top:8px;">Estimasi energi harian setelah memperhitungkan tingkat aktivitas.</div>
+            </div>""", unsafe_allow_html=True)
+        st.caption(f"Faktor aktivitas yang dipilih: {n['Aktivitas']}. Nilai BMR dan TDEE merupakan estimasi, bukan pengukuran langsung.")
+
+        st.markdown("### Simulasi keseimbangan energi")
+        st.write("Perubahan berikut dibandingkan dengan estimasi TDEE. Angka defisit dan surplus menggunakan titik tengah simulasi ±350–500 kkal.")
+        energy_cards = [
+            ("Defisit", "−425 kkal", tdee_value-425, "Asupan simulasi lebih rendah dari TDEE.", "#E8EEE5", "#55765C"),
+            ("Maintenance", "0 kkal", tdee_value, "Asupan simulasi mendekati TDEE.", "#EEF0E8", "#667B69"),
+            ("Surplus", "+425 kkal", tdee_value+425, "Asupan simulasi lebih tinggi dari TDEE.", "#F2EBDD", "#92774A"),
+        ]
+        cols = st.columns(3)
+        for col, (label, delta, amount, desc, bg, fg) in zip(cols, energy_cards):
             with col:
-                st.plotly_chart(gauge_chart(val,label," kkal",maximum=max(3500,val*1.25)),use_container_width=True)
-        st.caption("*Defisit dan surplus pada visual menggunakan titik tengah rentang ±350–500 kkal. Ini hanya simulasi, bukan target yang otomatis sesuai.")
-        st.dataframe(pd.DataFrame([
-            ["Defisit",n["Defisit (simulasi)"]],["Maintenance",n["Maintenance"]],["Surplus",n["Surplus (simulasi)"]]
-        ],columns=["Strategi","Estimasi"]),hide_index=True,use_container_width=True)
-        st.markdown("#### Simulasi target protein")
-        protein_values = [float(n["Protein 1,2 g/kg"].split()[0]),float(n["Protein 1,5 g/kg"].split()[0]),float(n["Protein 2,0 g/kg"].split()[0])]
-        pc = st.columns(3)
-        for col,label,val in zip(pc,["1,2 g/kg","1,5 g/kg","2,0 g/kg"],protein_values):
+                st.markdown(f"""
+                <div style="background:{bg};border:1px solid {fg}33;border-radius:16px;padding:16px 15px;min-height:150px;">
+                    <div style="font-size:13px;font-weight:700;color:{fg};">{label.upper()}</div>
+                    <div style="font-size:25px;font-weight:750;color:#354139;margin:9px 0 2px;">{delta}</div>
+                    <div style="font-size:14px;font-weight:650;color:#4E5B50;">{round(amount):,} kkal/hari</div>
+                    <div style="font-size:11px;line-height:1.45;color:#69756B;margin-top:8px;">{desc}</div>
+                </div>""", unsafe_allow_html=True)
+
+        energy_df = pd.DataFrame([
+            ["Defisit", round(tdee_value-500), round(tdee_value-350)],
+            ["Maintenance", round(tdee_value), round(tdee_value)],
+            ["Surplus", round(tdee_value+350), round(tdee_value+500)],
+        ], columns=["Strategi", "Batas bawah (kkal)", "Batas atas (kkal)"])
+        st.markdown("#### Rentang estimasi energi")
+        st.dataframe(energy_df, hide_index=True, use_container_width=True)
+        st.caption("Simulasi defisit/surplus bukan resep diet individual. Kebutuhan aktual dipengaruhi kondisi kesehatan, komposisi tubuh, dan perubahan aktivitas.")
+
+        st.markdown("### Simulasi target protein")
+        st.write("Pilih skenario untuk memahami bagaimana angka gram protein berubah menurut berat badan. Angka ini bukan kategori kebutuhan universal.")
+        protein_values = [
+            ("1,2 g/kg", float(n["Protein 1,2 g/kg"].split()[0]), "Skenario lebih rendah"),
+            ("1,5 g/kg", float(n["Protein 1,5 g/kg"].split()[0]), "Skenario menengah"),
+            ("2,0 g/kg", float(n["Protein 2,0 g/kg"].split()[0]), "Skenario lebih tinggi"),
+        ]
+        pcols = st.columns(3)
+        for col, (label, val, note) in zip(pcols, protein_values):
             with col:
-                st.plotly_chart(gauge_chart(val,label," g/hari",maximum=max(200,val*1.25)),use_container_width=True)
-        st.caption("Angka dihitung dari berat badan aktual sebagai simulasi edukasi. Pada individu dengan obesitas, pengalian berat badan aktual dapat menghasilkan estimasi terlalu tinggi; berat badan ideal/adjusted dan kondisi klinis perlu dipertimbangkan tenaga kesehatan.")
-        st.markdown("#### Memahami protein")
-        t1,t2,t3 = st.tabs(["Asupan kurang","Asupan memadai","Asupan berlebihan"])
-        with t1:
-            st.write("Asupan protein yang tidak mencukupi dalam jangka panjang dapat mengganggu pemeliharaan massa otot, perbaikan jaringan, dan pemulihan. Dampaknya bergantung pada derajat kekurangan dan kondisi individu.")
-        with t2:
-            st.write("Asupan yang sesuai kebutuhan membantu pemeliharaan dan perbaikan jaringan, pembentukan enzim dan hormon, serta fungsi tubuh. Kebutuhan tidak sama pada setiap orang.")
-        with t3:
-            st.write("Protein berlebihan tidak otomatis membentuk otot lebih banyak. Asupan berlebih dapat menambah total kalori dan menggeser variasi makanan lain. Orang dengan penyakit ginjal perlu berkonsultasi sebelum mengubah asupan protein.")
-        st.markdown("#### Contoh sumber protein")
-        st.write("Telur, ikan, ayam, susu, tempe, tahu, kacang-kacangan, dan produk olahannya. Porsi dan kandungan protein bervariasi menurut jenis serta cara pengolahan.")
-        st.warning("Mifflin–St Jeor dan faktor aktivitas hanya menghasilkan estimasi. Simulasi defisit/surplus bukan resep diet individual. Halaman ini tidak ditujukan untuk anak, kehamilan, menyusui, atau kondisi medis tertentu.")
+                st.markdown(f"""
+                <div style="background:#F5F5EF;border:1px solid #E5E6DC;border-radius:16px;padding:17px;text-align:center;">
+                    <div style="font-size:13px;font-weight:700;color:#667C69;">{label}</div>
+                    <div style="font-size:27px;font-weight:750;color:#354139;margin:8px 0 2px;">{val:.1f}</div>
+                    <div style="font-size:12px;color:#68766A;">gram per hari</div>
+                    <div style="font-size:11px;color:#8A8E83;margin-top:7px;">{note}</div>
+                </div>""", unsafe_allow_html=True)
+        st.caption("Perhitungan di atas menggunakan berat badan aktual sebagai simulasi. Pada individu dengan obesitas, pendekatan ini dapat menghasilkan estimasi terlalu tinggi. Berat badan ideal/adjusted, tujuan aktivitas, dan kondisi klinis perlu dipertimbangkan bersama dokter atau ahli gizi.")
+        with st.expander("Bagaimana memahami angka protein ini?"):
+            st.markdown("""
+            - **Protein** membantu pemeliharaan dan perbaikan jaringan, massa otot, serta pembentukan enzim dan hormon.
+            - **Asupan kurang dalam jangka panjang** dapat mengganggu pemeliharaan massa otot, perbaikan jaringan, dan pemulihan.
+            - **Asupan memadai** membantu memenuhi kebutuhan tubuh, tetapi jumlah yang tepat berbeda menurut usia, aktivitas, kondisi kesehatan, dan tujuan individu.
+            - **Asupan berlebihan** tidak otomatis membentuk otot lebih banyak, dapat menambah total kalori, dan berisiko tidak sesuai bagi sebagian orang dengan penyakit ginjal.
+            """)
+        st.markdown("#### Sumber protein sehari-hari")
+        st.write("Sumber hewani: telur, ikan, ayam, daging, dan susu. Sumber nabati: tempe, tahu, kacang-kacangan, dan lentil. Kandungan protein berbeda menurut bahan, porsi, dan cara pengolahan.")
+
+        st.markdown("### Simulator kandungan makanan")
+        st.write("Pilih bahan makanan dan masukkan berat porsinya untuk memperkirakan energi serta protein. Nilai berikut adalah estimasi per 100 gram dan dapat berbeda menurut jenis serta pengolahan.")
+        food_data = {
+            "Telur ayam rebus": {"kcal":155, "protein":12.6, "unit":"100 g"},
+            "Dada ayam matang": {"kcal":165, "protein":31.0, "unit":"100 g"},
+            "Ikan kembung matang": {"kcal":190, "protein":20.0, "unit":"100 g"},
+            "Tempe": {"kcal":193, "protein":20.3, "unit":"100 g"},
+            "Tahu putih": {"kcal":76, "protein":8.1, "unit":"100 g"},
+            "Nasi putih matang": {"kcal":130, "protein":2.7, "unit":"100 g"},
+            "Pisang": {"kcal":89, "protein":1.1, "unit":"100 g"},
+            "Susu sapi": {"kcal":61, "protein":3.2, "unit":"100 g"},
+        }
+        # Nilai ikan kembung merupakan perkiraan komposisi per 100 g.
+        if "food_log" not in st.session_state:
+            st.session_state.food_log = []
+        with st.form("food_simulator_form"):
+            f1, f2 = st.columns([2,1])
+            with f1:
+                food_name = st.selectbox("Pilih makanan", list(food_data.keys()))
+            with f2:
+                portion = st.number_input("Porsi (gram)", min_value=1, max_value=1500, value=100, step=10)
+            add_food = st.form_submit_button("Tambahkan makanan", use_container_width=True)
+        if add_food:
+            item = food_data[food_name]
+            factor = portion / 100
+            st.session_state.food_log.append({
+                "Makanan": food_name, "Porsi": f"{portion} g",
+                "Energi (kkal)": round(item["kcal"]*factor),
+                "Protein (g)": round(item["protein"]*factor, 1),
+            })
+        if st.session_state.food_log:
+            food_df = pd.DataFrame(st.session_state.food_log)
+            st.dataframe(food_df, hide_index=True, use_container_width=True)
+            total_kcal = int(food_df["Energi (kkal)"].sum())
+            total_protein = float(food_df["Protein (g)"].sum())
+            total1, total2 = st.columns(2)
+            total1.metric("Total energi makanan", f"{total_kcal:,} kkal")
+            total2.metric("Total protein makanan", f"{total_protein:.1f} g")
+            if st.button("Kosongkan daftar makanan"):
+                st.session_state.food_log = []
+                st.rerun()
+        else:
+            st.info("Belum ada makanan yang ditambahkan. Pilih makanan dan porsinya untuk mulai menghitung.")
+
+        st.warning("Mifflin–St Jeor dan faktor aktivitas hanya menghasilkan estimasi. Simulasi defisit/surplus dan simulator makanan bukan resep diet individual. Halaman ini tidak ditujukan untuk anak, kehamilan, menyusui, atau kondisi medis tertentu.")
         if st.session_state.latest_result:
-            pdf = make_pdf(st.session_state.latest_result,st.session_state.latest_probabilities,n)
-            if pdf: st.download_button("Unduh laporan PDF (klasifikasi + nutrisi)",pdf,"laporan_obesity_nutrition.pdf","application/pdf")
+            pdf = make_pdf(st.session_state.latest_result, st.session_state.latest_probabilities, n)
+            if pdf:
+                st.download_button("Unduh laporan PDF (klasifikasi + nutrisi)", pdf, "laporan_obesity_nutrition.pdf", "application/pdf")
 
 # -------------------- HISTORY --------------------
 elif page == "Riwayat Analisis":
