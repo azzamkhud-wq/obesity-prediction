@@ -690,52 +690,131 @@ elif page == "TDEE & Nutrisi":
             - **Asupan berlebihan** tidak otomatis membentuk otot lebih banyak, dapat menambah total kalori, dan berisiko tidak sesuai bagi sebagian orang dengan penyakit ginjal.
             """)
         st.markdown("#### Sumber protein sehari-hari")
-        st.write("Sumber hewani: telur, ikan, ayam, daging, dan susu. Sumber nabati: tempe, tahu, kacang-kacangan, dan lentil. Kandungan protein berbeda menurut bahan, porsi, dan cara pengolahan.")
+        st.write("Sumber hewani: telur, ikan, ayam, daging sapi, dan susu. Sumber nabati: tempe, tahu, kacang-kacangan, dan lentil. Kandungan protein berbeda menurut bahan, porsi, dan cara pengolahan.")
 
-        st.markdown("### Simulator kandungan makanan")
-        st.write("Pilih bahan makanan dan masukkan berat porsinya untuk memperkirakan energi serta protein. Nilai berikut adalah estimasi per 100 gram dan dapat berbeda menurut jenis serta pengolahan.")
+        st.markdown("### Food Nutrition Calculator")
+        st.write("Susun daftar makanan harian dan lihat estimasi energi serta makronutrien berdasarkan berat makanan yang dimasukkan.")
+
+        st.info("Nilai nutrisi merupakan estimasi per 100 gram bagian yang dapat dimakan. Hasil dapat berubah menurut varietas, merek, potongan, kadar air, resep, dan metode memasak. Untuk makanan goreng atau berbumbu, minyak dan bahan tambahan perlu dihitung terpisah.")
+
         food_data = {
-            "Telur ayam rebus": {"kcal":155, "protein":12.6, "unit":"100 g"},
-            "Dada ayam matang": {"kcal":165, "protein":31.0, "unit":"100 g"},
-            "Ikan kembung matang": {"kcal":190, "protein":20.0, "unit":"100 g"},
-            "Tempe": {"kcal":193, "protein":20.3, "unit":"100 g"},
-            "Tahu putih": {"kcal":76, "protein":8.1, "unit":"100 g"},
-            "Nasi putih matang": {"kcal":130, "protein":2.7, "unit":"100 g"},
-            "Pisang": {"kcal":89, "protein":1.1, "unit":"100 g"},
-            "Susu sapi": {"kcal":61, "protein":3.2, "unit":"100 g"},
+            "Protein hewani": {
+                "Telur ayam rebus": {"kcal":155, "protein":12.6, "carbs":1.1, "fat":10.6},
+                "Dada ayam rebus tanpa kulit": {"kcal":165, "protein":31.0, "carbs":0.0, "fat":3.6},
+                "Ikan kembung kukus/panggang": {"kcal":190, "protein":20.0, "carbs":0.0, "fat":11.5},
+                "Daging sapi tanpa lemak panggang": {"kcal":217, "protein":26.1, "carbs":0.0, "fat":12.0},
+                "Ikan tuna matang": {"kcal":132, "protein":29.0, "carbs":0.0, "fat":0.6},
+            },
+            "Protein nabati": {
+                "Tempe kukus": {"kcal":193, "protein":20.3, "carbs":7.6, "fat":10.8},
+                "Tahu putih rebus": {"kcal":76, "protein":8.1, "carbs":1.9, "fat":4.8},
+                "Kacang merah rebus": {"kcal":127, "protein":8.7, "carbs":22.8, "fat":0.5},
+                "Edamame rebus": {"kcal":121, "protein":12.0, "carbs":8.9, "fat":5.2},
+            },
+            "Karbohidrat": {
+                "Nasi putih (dimasak)": {"kcal":130, "protein":2.7, "carbs":28.2, "fat":0.3},
+                "Kentang rebus": {"kcal":87, "protein":1.9, "carbs":20.1, "fat":0.1},
+                "Ubi jalar kukus": {"kcal":90, "protein":2.0, "carbs":20.7, "fat":0.2},
+                "Oatmeal (kering)": {"kcal":389, "protein":16.9, "carbs":66.3, "fat":6.9},
+                "Roti tawar": {"kcal":266, "protein":8.9, "carbs":49.4, "fat":3.2},
+            },
+            "Buah dan sayur": {
+                "Pisang segar": {"kcal":89, "protein":1.1, "carbs":22.8, "fat":0.3},
+                "Apel segar": {"kcal":52, "protein":0.3, "carbs":13.8, "fat":0.2},
+                "Pepaya segar": {"kcal":43, "protein":0.5, "carbs":10.8, "fat":0.3},
+                "Brokoli rebus": {"kcal":35, "protein":2.4, "carbs":7.2, "fat":0.4},
+                "Bayam rebus": {"kcal":23, "protein":3.0, "carbs":3.8, "fat":0.3},
+            },
+            "Susu dan olahan": {
+                "Susu sapi cair": {"kcal":61, "protein":3.2, "carbs":4.8, "fat":3.3},
+                "Yoghurt plain": {"kcal":61, "protein":3.5, "carbs":4.7, "fat":3.3},
+                "Keju cheddar": {"kcal":403, "protein":24.9, "carbs":1.3, "fat":33.1},
+            },
         }
-        # Nilai ikan kembung merupakan perkiraan komposisi per 100 g.
+
         if "food_log" not in st.session_state:
             st.session_state.food_log = []
+
+        goal = st.selectbox(
+            "Tujuan pemantauan (opsional)",
+            ["Tidak memilih tujuan", "Weight Loss", "Maintenance", "Bulking"],
+            help="Pilihan ini membantu memberi konteks edukasi, bukan menentukan target kalori atau diagnosis secara otomatis."
+        )
+        if goal != "Tidak memilih tujuan":
+            goal_notes = {
+                "Weight Loss": "Fokus umum: pola makan seimbang dan pengaturan asupan energi secara bertahap. Hindari pembatasan ekstrem.",
+                "Maintenance": "Fokus umum: menjaga pola makan dan aktivitas yang mendukung kestabilan berat badan.",
+                "Bulking": "Fokus umum: latihan kekuatan progresif, asupan energi yang sesuai, protein cukup, dan pemulihan. Tidak cukup hanya menambah protein."
+            }
+            st.caption(goal_notes[goal])
+
         with st.form("food_simulator_form"):
-            f1, f2 = st.columns([2,1])
+            f1, f2 = st.columns([1, 2])
             with f1:
-                food_name = st.selectbox("Pilih makanan", list(food_data.keys()))
+                food_category = st.selectbox("Kategori makanan", list(food_data.keys()))
+            food_options = list(food_data[food_category].keys())
             with f2:
-                portion = st.number_input("Porsi (gram)", min_value=1, max_value=1500, value=100, step=10)
-            add_food = st.form_submit_button("Tambahkan makanan", use_container_width=True)
+                food_name = st.selectbox("Pilih makanan dan metode pengolahan", food_options)
+            f3, f4 = st.columns([1, 1])
+            with f3:
+                portion = st.number_input("Berat porsi (gram)", min_value=1, max_value=2000, value=100, step=10)
+            with f4:
+                meal_name = st.selectbox("Waktu makan", ["Sarapan", "Makan siang", "Makan malam", "Camilan"])
+            add_food = st.form_submit_button("Tambahkan ke daftar makanan", use_container_width=True)
+
         if add_food:
-            item = food_data[food_name]
+            item = food_data[food_category][food_name]
             factor = portion / 100
             st.session_state.food_log.append({
-                "Makanan": food_name, "Porsi": f"{portion} g",
-                "Energi (kkal)": round(item["kcal"]*factor),
-                "Protein (g)": round(item["protein"]*factor, 1),
+                "Waktu makan": meal_name,
+                "Makanan": food_name,
+                "Porsi": f"{portion} g",
+                "Energi (kkal)": round(item["kcal"] * factor),
+                "Protein (g)": round(item["protein"] * factor, 1),
+                "Karbohidrat (g)": round(item["carbs"] * factor, 1),
+                "Lemak (g)": round(item["fat"] * factor, 1),
             })
+
         if st.session_state.food_log:
             food_df = pd.DataFrame(st.session_state.food_log)
+            st.markdown("#### Daftar makanan")
             st.dataframe(food_df, hide_index=True, use_container_width=True)
             total_kcal = int(food_df["Energi (kkal)"].sum())
             total_protein = float(food_df["Protein (g)"].sum())
-            total1, total2 = st.columns(2)
-            total1.metric("Total energi makanan", f"{total_kcal:,} kkal")
-            total2.metric("Total protein makanan", f"{total_protein:.1f} g")
+            total_carbs = float(food_df["Karbohidrat (g)"].sum())
+            total_fat = float(food_df["Lemak (g)"].sum())
+
+            st.markdown("#### Ringkasan total asupan dari daftar")
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Energi", f"{total_kcal:,} kkal")
+            k2.metric("Protein", f"{total_protein:.1f} g")
+            k3.metric("Karbohidrat", f"{total_carbs:.1f} g")
+            k4.metric("Lemak", f"{total_fat:.1f} g")
+
+            macro_fig = go.Figure(data=[go.Pie(
+                labels=["Protein", "Karbohidrat", "Lemak"],
+                values=[total_protein * 4, total_carbs * 4, total_fat * 9],
+                hole=0.62,
+                textinfo="label+percent",
+                marker=dict(colors=["#718875", "#C7B58A", "#C98F78"]),
+            )])
+            macro_fig.update_layout(
+                height=320,
+                margin=dict(l=10, r=10, t=25, b=10),
+                paper_bgcolor="rgba(0,0,0,0)",
+                showlegend=False,
+                annotations=[dict(text="Komposisi<br>energi", x=0.5, y=0.5, showarrow=False,
+                                  font=dict(size=13, color="#465348"))],
+            )
+            st.plotly_chart(macro_fig, use_container_width=True)
+
             if st.button("Kosongkan daftar makanan"):
                 st.session_state.food_log = []
                 st.rerun()
         else:
-            st.info("Belum ada makanan yang ditambahkan. Pilih makanan dan porsinya untuk mulai menghitung.")
+            st.info("Belum ada makanan yang ditambahkan. Pilih kategori, makanan, waktu makan, dan berat porsi untuk mulai menghitung.")
 
+        st.caption("Simulator ini menghitung total dari makanan yang dimasukkan, bukan menilai kecukupan gizi harian secara otomatis. Metode menggoreng, minyak, saus, gula, dan bumbu tambahan belum dihitung sebagai komponen terpisah.")
         st.warning("Mifflin–St Jeor dan faktor aktivitas hanya menghasilkan estimasi. Simulasi defisit/surplus dan simulator makanan bukan resep diet individual. Halaman ini tidak ditujukan untuk anak, kehamilan, menyusui, atau kondisi medis tertentu.")
         if st.session_state.latest_result:
             pdf = make_pdf(st.session_state.latest_result, st.session_state.latest_probabilities, n)
