@@ -397,28 +397,37 @@ elif page == "Klasifikasi Obesitas":
 
 # -------------------- PERSONAL RECOMMENDATIONS --------------------
 elif page == "Rekomendasi Personal":
-    st.markdown('<div class="oi-section">Rekomendasi personal berbasis IMT</div>', unsafe_allow_html=True)
+    st.markdown('<div class="oi-section">Rekomendasi personal</div>', unsafe_allow_html=True)
     r = st.session_state.latest_result
-    profile = st.session_state.profile
 
     if not r:
-        st.info("Lakukan analisis terlebih dahulu pada menu Klasifikasi Obesitas agar rekomendasi dapat disesuaikan dengan hasil IMT.")
+        st.markdown("""
+        <div style="background:#F3F5EF;border:1px solid #DDE5D8;border-radius:18px;padding:26px;">
+            <div style="font-size:30px;margin-bottom:8px;">🌱</div>
+            <div style="font-size:21px;font-weight:700;color:#35443A;">Mulai dari hasil analisismu</div>
+            <div style="color:#647166;margin-top:7px;line-height:1.6;">
+                Lakukan analisis terlebih dahulu pada menu <b>Klasifikasi Obesitas</b>.
+                Setelah itu, rekomendasi pola makan dan aktivitas akan ditampilkan sesuai kategori IMT.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     else:
         bmi = float(r["IMT (kg/m²)"])
-        st.metric("IMT terakhir", f"{bmi:.2f} kg/m²", r["Interpretasi IMT dewasa"])
 
         # Rekomendasi dikelompokkan berdasarkan rentang IMT dewasa WHO.
         if bmi < 18.5:
             category = "Berat badan kurang"
+            emoji = "🌾"
+            tone = "#F4E8D6"
+            accent = "#9B7042"
             headline = "Prioritaskan kecukupan energi dan zat gizi."
             explanation = ("IMT berada di bawah rentang normal dewasa. Fokus awal adalah memastikan asupan "
-                           "makanan cukup, beragam, dan teratur. IMT saja belum menjelaskan penyebab berat "
-                           "badan rendah.")
+                           "makanan cukup, beragam, dan teratur. IMT saja belum menjelaskan penyebab berat badan rendah.")
             nutrition = [
                 "Usahakan jadwal makan utama teratur dan tambahkan camilan bergizi bila diperlukan.",
                 "Sertakan sumber protein pada waktu makan, misalnya telur, ikan, ayam, susu, tahu, atau tempe.",
                 "Pilih makanan padat gizi seperti kacang-kacangan, alpukat, susu, dan sumber karbohidrat.",
-                "Hindari mencoba menaikkan berat badan secara ekstrem atau hanya mengandalkan makanan tinggi gula."
+                "Hindari menaikkan berat badan secara ekstrem atau hanya mengandalkan makanan tinggi gula."
             ]
             activity = [
                 "Pilih aktivitas ringan hingga sedang yang nyaman dan dapat dilakukan konsisten.",
@@ -429,6 +438,9 @@ elif page == "Rekomendasi Personal":
             consult = "Konsultasikan dengan dokter atau ahli gizi, terutama bila berat badan turun tanpa disengaja, nafsu makan menurun, atau terdapat keluhan."
         elif bmi < 25:
             category = "Rentang normal"
+            emoji = "🌿"
+            tone = "#E7F0E6"
+            accent = "#52765B"
             headline = "Pertahankan kebiasaan sehat yang sudah berjalan."
             explanation = ("IMT berada pada rentang normal dewasa. Tujuan utamanya bukan menurunkan berat badan, "
                            "melainkan menjaga pola makan, kebugaran, dan kesehatan metabolik.")
@@ -447,6 +459,9 @@ elif page == "Rekomendasi Personal":
             consult = "Jika memiliki lingkar perut berlebih, riwayat penyakit, atau faktor risiko metabolik, pertimbangkan pemeriksaan kesehatan meskipun IMT berada pada rentang normal."
         elif bmi < 30:
             category = "Berat badan berlebih"
+            emoji = "🍃"
+            tone = "#F3EEDC"
+            accent = "#8A7745"
             headline = "Mulai perubahan kebiasaan secara bertahap dan realistis."
             explanation = ("IMT berada pada rentang berat badan berlebih menurut klasifikasi dewasa WHO. "
                            "Perubahan kecil yang konsisten lebih bermanfaat daripada diet ketat dalam waktu singkat.")
@@ -465,10 +480,12 @@ elif page == "Rekomendasi Personal":
             consult = "Pertimbangkan konsultasi tenaga kesehatan bila terdapat tekanan darah tinggi, gangguan gula darah, gangguan tidur, atau kondisi medis lain."
         else:
             category = "Obesitas"
+            emoji = "🌳"
+            tone = "#F2E4DF"
+            accent = "#98614F"
             headline = "Utamakan pendekatan menyeluruh dan dukungan tenaga kesehatan."
             explanation = ("IMT berada pada rentang obesitas menurut klasifikasi dewasa WHO. Penilaian kesehatan "
-                           "tidak cukup hanya dari IMT; faktor risiko, lingkar perut, riwayat kesehatan, dan "
-                           "kondisi individu perlu ikut dipertimbangkan.")
+                           "tidak cukup hanya dari IMT; faktor risiko, lingkar perut, riwayat kesehatan, dan kondisi individu perlu ikut dipertimbangkan.")
             nutrition = [
                 "Bangun pola makan teratur dengan komposisi seimbang dan porsi yang sesuai.",
                 "Utamakan sayur, buah utuh, sumber protein, dan makanan tinggi serat.",
@@ -483,24 +500,74 @@ elif page == "Rekomendasi Personal":
             focus = ["Bangun pola makan yang dapat dipertahankan", "Pilih aktivitas yang aman", "Evaluasi faktor risiko kesehatan bersama tenaga kesehatan"]
             consult = "Disarankan berkonsultasi dengan dokter atau ahli gizi untuk penilaian menyeluruh dan penyusunan target yang aman serta realistis."
 
-        st.markdown(f"### {category}")
-        st.success(headline)
-        st.write(explanation)
+        st.markdown(f"""
+        <div style="background:linear-gradient(120deg,{tone} 0%,#FAF9F4 100%);border:1px solid {accent}33;border-radius:20px;padding:24px 26px;margin:8px 0 18px 0;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                <span style="font-size:30px;">{emoji}</span>
+                <span style="font-size:13px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:{accent};">HASIL PERSONAL</span>
+            </div>
+            <div style="font-size:27px;font-weight:750;color:#354139;line-height:1.2;">{category}</div>
+            <div style="font-size:16px;font-weight:650;color:{accent};margin-top:10px;">{headline}</div>
+            <div style="font-size:14px;line-height:1.65;color:#56635A;margin-top:8px;">{explanation}</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap;">
+                <div style="background:#FFFFFFCC;border-radius:12px;padding:10px 16px;">
+                    <div style="font-size:11px;color:#6C786E;">INDEKS MASSA TUBUH</div>
+                    <div style="font-size:23px;font-weight:750;color:#354139;">{bmi:.2f} <span style="font-size:12px;font-weight:500;">kg/m²</span></div>
+                </div>
+                <div style="font-size:12px;color:#68746A;max-width:310px;">Rekomendasi berikut disusun berdasarkan kategori IMT dari analisis terakhirmu.</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
-        st.markdown("#### Rekomendasi pola makan")
-        for item in nutrition:
-            st.markdown(f"- {item}")
+        left, right = st.columns(2, gap="medium")
+        with left:
+            st.markdown("""
+            <div style="background:#F7F6F0;border:1px solid #E7E4D9;border-radius:17px;padding:18px 19px 12px;">
+                <div style="font-size:20px;margin-bottom:5px;">🥗</div>
+                <div style="font-size:18px;font-weight:700;color:#3C4A40;">Pola makan</div>
+                <div style="font-size:12px;color:#7A8279;margin-top:3px;">Hal yang bisa diperhatikan setiap hari</div>
+            </div>
+            """, unsafe_allow_html=True)
+            for i, item in enumerate(nutrition, 1):
+                st.markdown(f"""
+                <div style="display:flex;gap:11px;align-items:flex-start;padding:11px 3px;border-bottom:1px solid #ECEAE2;">
+                    <span style="flex:0 0 25px;height:25px;border-radius:50%;background:#E5EDE2;color:#52765B;text-align:center;line-height:25px;font-size:12px;font-weight:700;">{i}</span>
+                    <span style="font-size:14px;line-height:1.55;color:#465148;">{item}</span>
+                </div>
+                """, unsafe_allow_html=True)
+        with right:
+            st.markdown("""
+            <div style="background:#F7F6F0;border:1px solid #E7E4D9;border-radius:17px;padding:18px 19px 12px;">
+                <div style="font-size:20px;margin-bottom:5px;">🚶</div>
+                <div style="font-size:18px;font-weight:700;color:#3C4A40;">Aktivitas fisik</div>
+                <div style="font-size:12px;color:#7A8279;margin-top:3px;">Pilih gerakan yang sesuai kemampuan</div>
+            </div>
+            """, unsafe_allow_html=True)
+            for i, item in enumerate(activity, 1):
+                st.markdown(f"""
+                <div style="display:flex;gap:11px;align-items:flex-start;padding:11px 3px;border-bottom:1px solid #ECEAE2;">
+                    <span style="flex:0 0 25px;height:25px;border-radius:50%;background:#F0EBDD;color:#8A7745;text-align:center;line-height:25px;font-size:12px;font-weight:700;">{i}</span>
+                    <span style="font-size:14px;line-height:1.55;color:#465148;">{item}</span>
+                </div>
+                """, unsafe_allow_html=True)
 
-        st.markdown("#### Rekomendasi aktivitas fisik")
-        for item in activity:
-            st.markdown(f"- {item}")
-
-        st.markdown("#### Fokus kebiasaan yang dapat dimulai")
+        st.markdown("""
+        <div style="margin-top:22px;margin-bottom:8px;">
+            <div style="font-size:20px;font-weight:750;color:#39463D;">🎯 Fokus kebiasaanmu</div>
+            <div style="font-size:13px;color:#788178;">Tandai langkah yang sudah atau ingin mulai kamu lakukan.</div>
+        </div>
+        """, unsafe_allow_html=True)
         for item in focus:
             st.checkbox(item, key=f"rec_{category}_{item}")
 
-        st.info(consult)
+        st.markdown(f"""
+        <div style="background:#F1F3EB;border-left:4px solid {accent};border-radius:12px;padding:15px 17px;margin-top:15px;">
+            <div style="font-weight:700;color:#465348;margin-bottom:5px;">Perhatian kesehatan</div>
+            <div style="font-size:14px;line-height:1.6;color:#59665C;">{consult}</div>
+        </div>
+        """, unsafe_allow_html=True)
         st.caption("Rekomendasi ini merupakan edukasi umum berdasarkan kategori IMT dewasa WHO, bukan diagnosis atau resep terapi. IMT tidak menggambarkan komposisi dan distribusi lemak tubuh serta perlu ditafsirkan bersama kondisi klinis.")
+
 # -------------------- TDEE & NUTRITION --------------------
 elif page == "TDEE & Nutrisi":
     st.markdown('<div class="oi-section">TDEE & nutrisi</div>', unsafe_allow_html=True)
