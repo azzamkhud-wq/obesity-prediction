@@ -397,31 +397,110 @@ elif page == "Klasifikasi Obesitas":
 
 # -------------------- PERSONAL RECOMMENDATIONS --------------------
 elif page == "Rekomendasi Personal":
-    st.markdown('<div class="oi-section">Rekomendasi personal berbasis edukasi</div>', unsafe_allow_html=True)
+    st.markdown('<div class="oi-section">Rekomendasi personal berbasis IMT</div>', unsafe_allow_html=True)
     r = st.session_state.latest_result
-    if not r:
-        st.info("Lakukan analisis terlebih dahulu pada menu Klasifikasi Obesitas agar halaman ini dapat menampilkan interpretasi IMT.")
-    else:
-        bmi = r["IMT (kg/m²)"]
-        st.metric("IMT terakhir",f"{bmi:.2f} kg/m²",r["Interpretasi IMT dewasa"])
-        st.write(bmi_advice(bmi))
-        st.markdown("#### Kebiasaan sehat yang dapat dipertimbangkan")
-        suggestions = [
-            ("Pola makan","Utamakan variasi sayur, buah, sumber protein, dan karbohidrat berserat. Perhatikan porsi dan pola makan secara keseluruhan."),
-            ("Aktivitas fisik","Pilih aktivitas yang aman dan dapat dilakukan konsisten. Tingkatkan durasi atau intensitas secara bertahap sesuai kemampuan."),
-            ("Tidur","Jaga jadwal tidur yang teratur dan durasi tidur yang cukup."),
-            ("Pemantauan","Pantau perubahan berat badan dan kebiasaan secara berkala tanpa berfokus pada angka harian saja."),
-        ]
-        for title,desc in suggestions:
-            with st.container(border=True):
-                st.markdown(f"**{title}**")
-                st.write(desc)
-        st.markdown("#### Checklist kebiasaan harian")
-        checks = ["Mengonsumsi makanan beragam","Mengonsumsi sumber protein","Melakukan aktivitas fisik sesuai kemampuan","Minum air yang cukup","Menjaga waktu tidur"]
-        for item in checks:
-            st.checkbox(item,key="rec_"+item)
-        st.warning("Segera konsultasikan kepada dokter bila terdapat keluhan, perubahan berat badan yang tidak disengaja, penyakit penyerta, atau kebutuhan perubahan pola makan yang khusus. IMT merupakan alat skrining dan tidak menilai komposisi maupun distribusi lemak tubuh.")
+    profile = st.session_state.profile
 
+    if not r:
+        st.info("Lakukan analisis terlebih dahulu pada menu Klasifikasi Obesitas agar rekomendasi dapat disesuaikan dengan hasil IMT.")
+    else:
+        bmi = float(r["IMT (kg/m²)"])
+        st.metric("IMT terakhir", f"{bmi:.2f} kg/m²", r["Interpretasi IMT dewasa"])
+
+        # Rekomendasi dikelompokkan berdasarkan rentang IMT dewasa WHO.
+        if bmi < 18.5:
+            category = "Berat badan kurang"
+            headline = "Prioritaskan kecukupan energi dan zat gizi."
+            explanation = ("IMT berada di bawah rentang normal dewasa. Fokus awal adalah memastikan asupan "
+                           "makanan cukup, beragam, dan teratur. IMT saja belum menjelaskan penyebab berat "
+                           "badan rendah.")
+            nutrition = [
+                "Usahakan jadwal makan utama teratur dan tambahkan camilan bergizi bila diperlukan.",
+                "Sertakan sumber protein pada waktu makan, misalnya telur, ikan, ayam, susu, tahu, atau tempe.",
+                "Pilih makanan padat gizi seperti kacang-kacangan, alpukat, susu, dan sumber karbohidrat.",
+                "Hindari mencoba menaikkan berat badan secara ekstrem atau hanya mengandalkan makanan tinggi gula."
+            ]
+            activity = [
+                "Pilih aktivitas ringan hingga sedang yang nyaman dan dapat dilakukan konsisten.",
+                "Latihan kekuatan ringan dapat dipertimbangkan untuk mendukung massa otot bila kondisi memungkinkan.",
+                "Jika mudah lelah atau berat badan turun tanpa disengaja, periksakan diri sebelum meningkatkan latihan."
+            ]
+            focus = ["Makan teratur dan cukup", "Variasikan sumber protein", "Pantau perubahan berat badan secara berkala"]
+            consult = "Konsultasikan dengan dokter atau ahli gizi, terutama bila berat badan turun tanpa disengaja, nafsu makan menurun, atau terdapat keluhan."
+        elif bmi < 25:
+            category = "Rentang normal"
+            headline = "Pertahankan kebiasaan sehat yang sudah berjalan."
+            explanation = ("IMT berada pada rentang normal dewasa. Tujuan utamanya bukan menurunkan berat badan, "
+                           "melainkan menjaga pola makan, kebugaran, dan kesehatan metabolik.")
+            nutrition = [
+                "Pertahankan pola makan beragam yang mencakup sayur, buah, sumber protein, dan karbohidrat berserat.",
+                "Sesuaikan porsi dengan rasa lapar, aktivitas, dan kebutuhan tubuh.",
+                "Batasi konsumsi minuman berpemanis dan makanan ultra-proses secara proporsional.",
+                "Jaga kecukupan cairan dan hindari pembatasan makan yang tidak diperlukan."
+            ]
+            activity = [
+                "Pertahankan aktivitas aerobik yang disukai, seperti berjalan cepat, bersepeda, atau berenang.",
+                "Sertakan latihan kekuatan secara teratur sesuai kemampuan.",
+                "Kurangi waktu duduk terlalu lama dengan jeda bergerak sepanjang hari."
+            ]
+            focus = ["Pertahankan pola makan seimbang", "Jaga aktivitas fisik rutin", "Pantau kesehatan secara berkala"]
+            consult = "Jika memiliki lingkar perut berlebih, riwayat penyakit, atau faktor risiko metabolik, pertimbangkan pemeriksaan kesehatan meskipun IMT berada pada rentang normal."
+        elif bmi < 30:
+            category = "Berat badan berlebih"
+            headline = "Mulai perubahan kebiasaan secara bertahap dan realistis."
+            explanation = ("IMT berada pada rentang berat badan berlebih menurut klasifikasi dewasa WHO. "
+                           "Perubahan kecil yang konsisten lebih bermanfaat daripada diet ketat dalam waktu singkat.")
+            nutrition = [
+                "Perhatikan ukuran porsi dan usahakan komposisi makan seimbang.",
+                "Perbanyak sayur, buah utuh, dan sumber serat untuk membantu rasa kenyang.",
+                "Pilih sumber protein yang sesuai dan batasi minuman tinggi gula.",
+                "Catat pola makan beberapa hari untuk mengenali kebiasaan yang dapat diperbaiki."
+            ]
+            activity = [
+                "Mulai dari berjalan kaki atau aktivitas berdampak rendah sesuai kemampuan.",
+                "Tingkatkan durasi dan frekuensi aktivitas secara bertahap.",
+                "Gabungkan aktivitas aerobik dengan latihan kekuatan jika tidak ada kontraindikasi."
+            ]
+            focus = ["Evaluasi porsi dan minuman berpemanis", "Tambah aktivitas secara bertahap", "Bangun rutinitas yang konsisten"]
+            consult = "Pertimbangkan konsultasi tenaga kesehatan bila terdapat tekanan darah tinggi, gangguan gula darah, gangguan tidur, atau kondisi medis lain."
+        else:
+            category = "Obesitas"
+            headline = "Utamakan pendekatan menyeluruh dan dukungan tenaga kesehatan."
+            explanation = ("IMT berada pada rentang obesitas menurut klasifikasi dewasa WHO. Penilaian kesehatan "
+                           "tidak cukup hanya dari IMT; faktor risiko, lingkar perut, riwayat kesehatan, dan "
+                           "kondisi individu perlu ikut dipertimbangkan.")
+            nutrition = [
+                "Bangun pola makan teratur dengan komposisi seimbang dan porsi yang sesuai.",
+                "Utamakan sayur, buah utuh, sumber protein, dan makanan tinggi serat.",
+                "Kurangi frekuensi minuman berpemanis dan makanan tinggi energi yang rendah zat gizi.",
+                "Hindari diet sangat rendah kalori, puasa ekstrem, atau penggunaan produk pelangsing tanpa pengawasan."
+            ]
+            activity = [
+                "Pilih aktivitas berdampak rendah seperti berjalan, bersepeda statis, atau berenang sesuai kondisi.",
+                "Mulai dari durasi pendek lalu tingkatkan secara bertahap berdasarkan toleransi tubuh.",
+                "Jika memiliki nyeri sendi, sesak, atau penyakit penyerta, diskusikan jenis latihan yang aman dengan tenaga kesehatan."
+            ]
+            focus = ["Bangun pola makan yang dapat dipertahankan", "Pilih aktivitas yang aman", "Evaluasi faktor risiko kesehatan bersama tenaga kesehatan"]
+            consult = "Disarankan berkonsultasi dengan dokter atau ahli gizi untuk penilaian menyeluruh dan penyusunan target yang aman serta realistis."
+
+        st.markdown(f"### {category}")
+        st.success(headline)
+        st.write(explanation)
+
+        st.markdown("#### Rekomendasi pola makan")
+        for item in nutrition:
+            st.markdown(f"- {item}")
+
+        st.markdown("#### Rekomendasi aktivitas fisik")
+        for item in activity:
+            st.markdown(f"- {item}")
+
+        st.markdown("#### Fokus kebiasaan yang dapat dimulai")
+        for item in focus:
+            st.checkbox(item, key=f"rec_{category}_{item}")
+
+        st.info(consult)
+        st.caption("Rekomendasi ini merupakan edukasi umum berdasarkan kategori IMT dewasa WHO, bukan diagnosis atau resep terapi. IMT tidak menggambarkan komposisi dan distribusi lemak tubuh serta perlu ditafsirkan bersama kondisi klinis.")
 # -------------------- TDEE & NUTRITION --------------------
 elif page == "TDEE & Nutrisi":
     st.markdown('<div class="oi-section">TDEE & nutrisi</div>', unsafe_allow_html=True)
