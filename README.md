@@ -1,42 +1,40 @@
-# Obesity Prediction — Random Forest Prototype
+# Obesity Intelligence V4 — Local Session Edition
 
-## Isi proyek
-- `app.py`: antarmuka website Streamlit.
-- `train_model.py`: mengunduh dataset UCI, melatih Random Forest, mengevaluasi model, dan menyimpan model.
-- `requirements.txt`: daftar pustaka Python.
+Aplikasi edukasi klasifikasi obesitas berbasis machine learning dengan desain Sage & Cream.
 
-## Cara menjalankan (Windows / macOS / Linux)
-1. Instal Python 3.10 atau lebih baru.
-2. Ekstrak ZIP ini.
-3. Buka Terminal / Command Prompt di folder proyek.
-4. Buat virtual environment (disarankan):
-   - Windows: `python -m venv .venv` lalu `.venv\\Scripts\\activate`
-   - macOS/Linux: `python3 -m venv .venv` lalu `source .venv/bin/activate`
-5. Instal pustaka: `pip install -r requirements.txt`
-6. Latih model dan unduh dataset: `python train_model.py`
-7. Jalankan website: `streamlit run app.py`
-8. Browser akan membuka alamat lokal, biasanya `http://localhost:8501`.
+## Isi folder
+- `app.py` — aplikasi Streamlit.
+- `requirements.txt` — dependensi Python.
+- `obesity_rf_model.joblib` — artefak model Random Forest yang sudah dimiliki project. Letakkan file ini sejajar dengan `app.py`.
 
-Koneksi internet diperlukan saat langkah 6 untuk mengambil dataset dari UCI.
+## Menjalankan secara lokal
+1. Pastikan Python 3.10+ terpasang.
+2. Buka Terminal pada folder project.
+3. Buat virtual environment (opsional tetapi disarankan):
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
+4. Instal dependensi:
+   ```bash
+   pip install -r requirements.txt
+   ```
+5. Pastikan `obesity_rf_model.joblib` berada di folder yang sama dengan `app.py`.
+6. Jalankan:
+   ```bash
+   streamlit run app.py
+   ```
 
-## Dataset dan metode
-Dataset: UCI Machine Learning Repository, *Estimation of Obesity Levels Based on Eating Habits and Physical Condition*.
-- DOI: https://doi.org/10.24432/C5H31Z
-- UCI: https://archive.ics.uci.edu/dataset/544
-- 2.111 observasi; tujuh kelas target.
-- Dataset berasal dari individu di Meksiko, Peru, dan Kolombia.
-- Lisensi dataset: CC BY 4.0. Cantumkan atribusi jika digunakan.
+## Deploy ke Streamlit Community Cloud
+1. Upload `app.py`, `requirements.txt`, dan `obesity_rf_model.joblib` ke repository GitHub.
+2. Buat aplikasi baru di Streamlit Community Cloud dengan memilih repository dan file `app.py`.
+3. Tidak perlu mengisi Streamlit Secrets untuk database.
 
-Model demonstrasi memakai empat fitur: Gender, Age, Height, Weight. Target `NObeyesdad`.
-Data dibagi secara stratified menjadi 80% latih dan 20% uji. Random Forest menggunakan 300 trees. Evaluasi menampilkan accuracy, macro F1, dan classification report.
+## Penyimpanan dan privasi
+- Versi ini **tidak menggunakan Supabase atau database terpusat**.
+- Riwayat analisis disimpan sementara di `st.session_state` selama sesi aplikasi berlangsung.
+- Riwayat dapat hilang ketika sesi berakhir atau aplikasi dimuat ulang.
+- Data tidak dikumpulkan lintas pengguna dan Admin Dashboard terpusat belum tersedia.
 
-## Keterbatasan ilmiah penting
-1. Dataset bukan representasi populasi Indonesia.
-2. Label target berkaitan erat dengan IMT dari tinggi dan berat badan. Model dapat mempelajari kembali aturan klasifikasi yang mendasari label, bukan memprediksi kejadian obesitas di masa depan.
-3. Hasil tidak boleh digunakan untuk diagnosis, keputusan terapi, atau skrining klinis.
-4. Angka confidence/probabilitas model bukan probabilitas klinis terkalibrasi.
-5. Sebelum penelitian atau penggunaan klinis, perlu dataset lokal yang sesuai, definisi outcome yang jelas, validasi eksternal, dan penilaian etik.
-
-## Catatan untuk pengembangan
-Judul yang lebih akurat untuk model dengan dataset ini:
-"Pengembangan Aplikasi Klasifikasi Tingkat Obesitas Berbasis Machine Learning Menggunakan Data Antropometri."
+## Catatan penggunaan
+Aplikasi merupakan prototipe edukasi, bukan alat diagnosis atau pengganti konsultasi dokter/dietisien. Keluaran model bukan probabilitas klinis individual dan bukan prediksi kejadian obesitas di masa depan. Estimasi energi dan protein merupakan informasi umum, bukan resep diet individual.
