@@ -497,225 +497,143 @@ elif page == "Riwayat Analisis":
 
 # -------------------- EDUCATION --------------------
 elif page == "Edukasi":
-    st.markdown('<div class="oi-section">Pusat edukasi antropometri, obesitas & nutrisi</div>', unsafe_allow_html=True)
-    st.write("Bagian ini menjelaskan konsep yang digunakan dalam aplikasi. Materi bersifat edukatif dan tidak menggantikan penilaian tenaga kesehatan.")
+    st.markdown('<div class="oi-section">Edukasi kesehatan</div>', unsafe_allow_html=True)
+    st.caption("Pilih topik untuk memahami konsep dasarnya. Perhitungan dan hasil personal tersedia pada menu fitur masing-masing.")
 
-    tabs = st.tabs([
-        "Obesitas", "IMT", "Energi", "Protein", "Aktivitas", "Machine Learning"
-    ])
+    tabs = st.tabs(["Obesitas", "IMT", "Energi", "Protein", "Aktivitas", "Machine Learning"])
 
     with tabs[0]:
-        st.markdown("### Mengenal obesitas")
+        st.markdown("### Apa itu obesitas?")
         st.write(
-            "Obesitas merupakan kondisi penumpukan lemak tubuh berlebihan yang dapat berdampak "
-            "terhadap kesehatan. Obesitas bersifat multifaktorial: dipengaruhi interaksi faktor "
-            "biologis, perilaku, lingkungan, sosial, dan genetik."
+            "Obesitas adalah kondisi penumpukan lemak tubuh berlebihan yang dapat meningkatkan "
+            "risiko gangguan kesehatan. Kondisi ini bersifat multifaktorial dan tidak disebabkan "
+            "oleh satu faktor saja."
         )
-        st.markdown("#### Faktor yang dapat berperan")
+        st.markdown("**Faktor yang berperan**")
         st.markdown("""
-        - **Pola makan:** asupan energi yang secara konsisten melebihi pengeluaran energi, pola makan tinggi energi, dan ukuran porsi.
-        - **Aktivitas fisik:** aktivitas harian rendah dan terlalu banyak waktu sedentari.
-        - **Biologis dan genetik:** variasi genetik, usia, hormon, dan riwayat keluarga.
-        - **Tidur dan psikososial:** durasi/kualitas tidur, stres, serta faktor kesehatan mental.
-        - **Lingkungan:** akses terhadap makanan sehat, ruang aktivitas fisik, pekerjaan, dan kondisi sosial ekonomi.
-        - **Obat atau kondisi medis tertentu:** beberapa terapi dan penyakit dapat memengaruhi berat badan.
+        - Pola makan dan kebiasaan konsumsi.
+        - Aktivitas fisik dan waktu sedentari.
+        - Faktor genetik, biologis, dan hormonal.
+        - Kualitas tidur, stres, obat, serta kondisi medis tertentu.
+        - Lingkungan dan akses terhadap makanan maupun fasilitas aktivitas fisik.
         """)
-        st.markdown("#### Dampak kesehatan yang berkaitan")
-        st.markdown("""
-        Obesitas berhubungan dengan peningkatan risiko diabetes melitus tipe 2, hipertensi,
-        dislipidemia, penyakit kardiovaskular, penyakit hati berlemak terkait disfungsi metabolik,
-        obstructive sleep apnea, osteoartritis, dan beberapa jenis kanker. Risiko seseorang tidak
-        ditentukan oleh berat badan saja; distribusi lemak, riwayat kesehatan, dan faktor lain juga penting.
-        """)
-        st.info("Obesitas bukan semata-mata masalah kemauan pribadi. Penilaian dan penanganannya perlu mempertimbangkan berbagai faktor individu dan lingkungan.")
+        st.markdown("**Dampak kesehatan**")
+        st.write(
+            "Obesitas berkaitan dengan peningkatan risiko diabetes melitus tipe 2, hipertensi, "
+            "dislipidemia, penyakit kardiovaskular, gangguan pernapasan saat tidur, dan masalah "
+            "sendi. Risiko tiap individu tetap dipengaruhi faktor kesehatan lainnya."
+        )
+        st.info("Obesitas perlu dipahami sebagai kondisi kesehatan yang kompleks, bukan semata-mata persoalan kemauan pribadi.")
 
     with tabs[1]:
         st.markdown("### Indeks Massa Tubuh (IMT)")
         st.write(
-            "IMT adalah indeks sederhana yang membandingkan berat badan dengan kuadrat tinggi badan. "
-            "Pada orang dewasa, IMT dapat digunakan sebagai alat skrining awal status berat badan."
+            "IMT merupakan pengukuran sederhana untuk menilai berat badan relatif terhadap tinggi badan. "
+            "Pada orang dewasa, IMT digunakan sebagai alat skrining awal, bukan diagnosis tunggal."
         )
-        st.latex(r"\mathrm{IMT} = \frac{\mathrm{Berat\ badan\ (kg)}}{\mathrm{Tinggi\ badan\ (m)}^2}")
-        st.markdown("#### Kategori IMT dewasa menurut klasifikasi WHO")
+        st.latex(r"\mathrm{IMT}=\frac{\mathrm{Berat\ badan\ (kg)}}{\mathrm{Tinggi\ badan\ (m)}^2}")
+        st.markdown("**Kategori IMT dewasa menurut WHO**")
         st.table(pd.DataFrame([
             ["< 18,5", "Berat badan kurang"],
             ["18,5–24,9", "Rentang normal"],
             ["25,0–29,9", "Berat badan berlebih"],
             ["≥ 30,0", "Obesitas"],
         ], columns=["IMT (kg/m²)", "Kategori"]))
-        st.markdown("#### Contoh perhitungan")
-        st.write("Seseorang memiliki berat badan 70 kg dan tinggi badan 1,70 m.")
-        st.latex(r"\mathrm{IMT} = \frac{70}{1.70^2} = 24.2\ \mathrm{kg/m^2}")
-        st.success("Hasil 24,2 kg/m² termasuk rentang normal menurut kategori WHO untuk orang dewasa.")
-        st.markdown("#### Keterbatasan IMT")
-        st.markdown("""
-        - Tidak membedakan massa lemak dan massa otot.
-        - Tidak menunjukkan distribusi lemak, misalnya lemak abdominal.
-        - Interpretasi dapat berbeda pada kelompok usia dan populasi tertentu.
-        - Tidak dapat digunakan sendiri untuk menegakkan diagnosis atau menentukan risiko klinis individual.
-        """)
-        st.warning("Aplikasi ini menampilkan kategori WHO dewasa sebagai interpretasi IMT terpisah. Kategori IMT tidak selalu sama dengan label yang diprediksi model machine learning.")
+        st.markdown("**Hal yang perlu diperhatikan**")
+        st.write(
+            "IMT tidak membedakan massa lemak dan massa otot, serta tidak menunjukkan distribusi "
+            "lemak tubuh. Interpretasinya perlu mempertimbangkan usia, populasi, dan kondisi individu."
+        )
+        st.caption("Aplikasi menggunakan kategori WHO dewasa sebagai interpretasi IMT yang terpisah dari keluaran model.")
 
     with tabs[2]:
-        st.markdown("### BMR, TDEE, dan keseimbangan energi")
-        st.markdown("#### Apa itu BMR?")
+        st.markdown("### BMR dan TDEE")
         st.write(
-            "Basal Metabolic Rate (BMR) adalah perkiraan energi yang dibutuhkan tubuh saat istirahat "
-            "untuk mempertahankan fungsi dasar, seperti pernapasan, sirkulasi, aktivitas sistem saraf, "
-            "dan pemeliharaan suhu tubuh."
+            "**BMR (Basal Metabolic Rate)** adalah estimasi energi yang digunakan tubuh saat istirahat "
+            "untuk mempertahankan fungsi dasar. **TDEE (Total Daily Energy Expenditure)** adalah "
+            "estimasi total energi yang dikeluarkan selama satu hari, termasuk aktivitas fisik."
         )
-        st.markdown("#### Apa itu TDEE?")
-        st.write(
-            "Total Daily Energy Expenditure (TDEE) adalah perkiraan total energi yang dikeluarkan "
-            "dalam satu hari. TDEE mencakup metabolisme basal, efek termik makanan, dan energi untuk "
-            "aktivitas fisik."
-        )
-        st.markdown("#### Persamaan Mifflin–St Jeor")
-        st.latex(r"\mathrm{BMR}_{laki-laki}=10W+6.25H-5A+5")
-        st.latex(r"\mathrm{BMR}_{perempuan}=10W+6.25H-5A-161")
-        st.caption("W = berat badan (kg), H = tinggi badan (cm), dan A = usia (tahun). Persamaan menghasilkan estimasi kkal/hari.")
+        st.markdown("**Hubungan BMR dan TDEE**")
         st.latex(r"\mathrm{TDEE}=\mathrm{BMR}\times\mathrm{faktor\ aktivitas}")
-        st.markdown("#### Faktor aktivitas yang digunakan aplikasi")
-        st.table(pd.DataFrame([
-            ["Sedentari", "1,20", "Aktivitas harian sangat minim"],
-            ["Ringan", "1,375", "Aktivitas/olahraga ringan sekitar 1–3 hari per minggu"],
-            ["Sedang", "1,55", "Aktivitas/olahraga sedang sekitar 3–5 hari per minggu"],
-            ["Tinggi", "1,725", "Aktivitas berat sekitar 6–7 hari per minggu"],
-            ["Sangat tinggi", "1,90", "Latihan atau pekerjaan fisik sangat berat"],
-        ], columns=["Kategori", "Faktor", "Gambaran umum"]))
-        st.caption("Faktor aktivitas merupakan pendekatan. Kebutuhan energi aktual dapat berbeda karena pekerjaan, komposisi tubuh, kondisi kesehatan, dan variasi aktivitas sehari-hari.")
+        st.write(
+            "Faktor aktivitas memperkirakan tambahan energi dari kegiatan sehari-hari dan olahraga. "
+            "Semakin tinggi aktivitas, umumnya semakin besar kebutuhan energi."
+        )
+        st.markdown("**Keseimbangan energi**")
+        st.markdown("""
+        - **Defisit:** asupan energi lebih rendah daripada pengeluaran energi.
+        - **Maintenance:** asupan energi mendekati pengeluaran energi.
+        - **Surplus:** asupan energi lebih tinggi daripada pengeluaran energi.
+        """)
+        st.caption("Estimasi BMR dan TDEE dapat berbeda dari kebutuhan aktual. Gunakan menu TDEE & Nutrisi untuk melihat simulasi perhitungan, bukan sebagai resep diet.")
 
     with tabs[3]:
-        st.markdown("### Defisit, maintenance, dan surplus energi")
-        st.markdown("""
-        - **Defisit energi:** asupan energi lebih rendah daripada TDEE. Dalam jangka waktu tertentu,
-          kondisi ini dapat mendukung penurunan berat badan.
-        - **Maintenance:** asupan energi mendekati TDEE sehingga berat badan cenderung stabil dalam
-          jangka panjang, meskipun fluktuasi harian tetap normal.
-        - **Surplus energi:** asupan energi lebih tinggi daripada TDEE. Jika berlangsung konsisten,
-          kondisi ini dapat mendukung peningkatan berat badan.
-        """)
-        st.markdown("#### Simulasi yang digunakan pada aplikasi")
-        st.table(pd.DataFrame([
-            ["Defisit", "TDEE − 350 sampai 500 kkal/hari"],
-            ["Maintenance", "Mendekati TDEE"],
-            ["Surplus", "TDEE + 350 sampai 500 kkal/hari"],
-        ], columns=["Strategi", "Simulasi energi"]))
-        st.warning(
-            "Rentang ±350–500 kkal merupakan simulasi edukasi umum, bukan rekomendasi yang otomatis "
-            "sesuai untuk setiap orang. Kebutuhan energi tidak boleh ditentukan hanya dari kalkulator. "
-            "Anak/remaja, kehamilan, menyusui, riwayat gangguan makan, dan kondisi medis tertentu "
-            "memerlukan pendekatan profesional."
+        st.markdown("### Mengenal protein")
+        st.write(
+            "Protein merupakan zat gizi makro yang tersusun atas asam amino. Protein dibutuhkan "
+            "untuk membangun dan memperbaiki jaringan serta mendukung berbagai fungsi tubuh."
         )
-        st.markdown("#### Prinsip praktis pemenuhan energi")
+        st.markdown("**Fungsi protein**")
         st.markdown("""
-        - Perhatikan pola makan secara keseluruhan, bukan hanya satu jenis makanan.
-        - Utamakan makanan beragam dengan sumber karbohidrat, protein, lemak, sayur, dan buah.
-        - Sesuaikan porsi dengan kebutuhan, aktivitas, rasa lapar/kenyang, dan kondisi kesehatan.
-        - Hindari pembatasan ekstrem dan perubahan berat badan yang terlalu cepat.
+        - Membantu pembentukan dan pemeliharaan otot serta jaringan.
+        - Berperan dalam pembentukan enzim dan hormon.
+        - Mendukung sistem kekebalan tubuh.
+        - Membantu proses pemulihan dan perbaikan jaringan.
         """)
+        st.markdown("**Dampak asupan tidak seimbang**")
+        st.write(
+            "Asupan yang kurang dalam jangka panjang dapat mengganggu pemeliharaan massa otot dan "
+            "perbaikan jaringan. Asupan yang lebih tinggi tidak otomatis membentuk otot lebih besar "
+            "dan dapat menambah asupan energi total. Individu dengan penyakit ginjal atau kondisi "
+            "medis tertentu perlu berkonsultasi sebelum mengubah asupan protein."
+        )
+        st.markdown("**Sumber protein**")
+        st.write("Hewani: telur, ikan, ayam, daging, susu. Nabati: tempe, tahu, kacang-kacangan, dan lentil.")
+        st.caption("Kebutuhan protein berbeda pada setiap orang. Lihat menu TDEE & Nutrisi untuk simulasi gram protein; angka tersebut bukan klasifikasi kebutuhan universal.")
 
     with tabs[4]:
-        st.markdown("### Protein: fungsi dan kebutuhan")
+        st.markdown("### Aktivitas fisik")
         st.write(
-            "Protein tersusun atas asam amino dan berperan dalam pembentukan serta perbaikan jaringan, "
-            "pemeliharaan massa otot, pembentukan enzim dan hormon, transport zat, serta fungsi sistem imun."
+            "Aktivitas fisik adalah setiap gerakan tubuh yang menggunakan energi. Aktivitas teratur "
+            "mendukung kesehatan jantung, metabolisme, kekuatan otot dan tulang, serta kesehatan mental."
         )
-        st.markdown("#### Simulasi target protein di aplikasi")
-        st.table(pd.DataFrame([
-            ["1,2 g/kg/hari", "84 g/hari", "70 kg × 1,2"],
-            ["1,5 g/kg/hari", "105 g/hari", "70 kg × 1,5"],
-            ["2,0 g/kg/hari", "140 g/hari", "70 kg × 2,0"],
-        ], columns=["Skenario", "Hasil contoh (70 kg)", "Perhitungan"]))
-        st.caption("Angka tersebut adalah skenario perhitungan, bukan label kebutuhan rendah, normal, atau berlebih. Kebutuhan protein dipengaruhi usia, aktivitas, tujuan, asupan energi, dan kondisi kesehatan.")
-        st.markdown("#### Jika asupan protein tidak mencukupi")
+        st.markdown("**Contoh aktivitas**")
         st.markdown("""
-        Asupan yang tidak memadai dalam jangka panjang dapat mengganggu pemeliharaan dan perbaikan
-        jaringan, pemulihan setelah aktivitas, serta pemeliharaan massa otot. Dampaknya bergantung
-        pada tingkat kekurangan, durasi, dan kondisi gizi secara keseluruhan.
+        - **Aerobik:** jalan cepat, bersepeda, berenang, atau menari.
+        - **Penguatan otot:** latihan beban atau latihan menggunakan berat badan sendiri.
+        - **Aktivitas harian:** berjalan kaki, menggunakan tangga, dan mengurangi waktu duduk.
         """)
-        st.markdown("#### Jika kebutuhan protein terpenuhi")
-        st.markdown("""
-        Asupan yang memadai membantu pemeliharaan jaringan dan massa otot, mendukung pemulihan,
-        serta menyediakan asam amino untuk pembentukan berbagai protein tubuh. Protein tetap perlu
-        dikonsumsi bersama zat gizi lain dalam pola makan seimbang.
-        """)
-        st.markdown("#### Jika asupan terlalu tinggi")
-        st.markdown("""
-        Konsumsi protein lebih tinggi tidak otomatis menghasilkan otot lebih besar. Jika menambah
-        asupan energi total, hal tersebut dapat berkontribusi pada surplus energi. Pola makan yang
-        terlalu berfokus pada protein juga dapat mengurangi ruang untuk serat dan zat gizi lain.
-        Individu dengan penyakit ginjal atau kondisi medis tertentu perlu berkonsultasi sebelum
-        meningkatkan asupan protein.
-        """)
-        st.markdown("#### Sumber protein")
-        st.markdown("""
-        **Hewani:** telur, ikan, ayam, daging, susu, yoghurt.
-
-        **Nabati:** tempe, tahu, kacang-kacangan, lentil, dan produk kedelai.
-        """)
-        st.info("Pada individu dengan obesitas, perhitungan gram protein berdasarkan berat badan aktual dapat menghasilkan angka yang tinggi. Penentuan target dapat memerlukan berat badan ideal/adjusted dan penilaian dokter atau ahli gizi.")
+        st.markdown("**Membangun kebiasaan aktif**")
+        st.write(
+            "Mulailah secara bertahap, pilih aktivitas yang disukai, sesuaikan dengan kemampuan, "
+            "dan imbangi dengan tidur cukup serta pola makan seimbang."
+        )
+        st.caption("Jika memiliki penyakit kronis, keterbatasan gerak, atau keluhan saat beraktivitas, konsultasikan jenis aktivitas yang sesuai kepada tenaga kesehatan.")
 
     with tabs[5]:
-        st.markdown("### Aktivitas fisik dan pengelolaan berat badan")
+        st.markdown("### Bagaimana machine learning bekerja?")
         st.write(
-            "Aktivitas fisik membantu kesehatan jantung dan metabolik, kebugaran, fungsi otot dan "
-            "tulang, kesehatan mental, serta pengelolaan berat badan. Aktivitas dapat berupa olahraga "
-            "terencana maupun gerak sehari-hari."
+            "Machine learning merupakan metode komputasi yang mempelajari pola dari data untuk "
+            "membantu menghasilkan prediksi atau klasifikasi."
         )
-        st.markdown("#### Contoh aktivitas")
+        st.markdown("**Random Forest secara sederhana**")
         st.markdown("""
-        - Aerobik: jalan cepat, bersepeda, berenang, atau menari.
-        - Penguatan otot: latihan beban atau latihan menggunakan berat badan sendiri.
-        - Aktivitas harian: berjalan kaki, menggunakan tangga, berdiri dan bergerak secara berkala.
+        1. Model membangun sejumlah pohon keputusan dari data pelatihan.
+        2. Setiap pohon memberikan hasil klasifikasi berdasarkan pola yang dipelajari.
+        3. Hasil dari banyak pohon digabungkan untuk menentukan kelas akhir.
         """)
-        st.markdown("#### Kebiasaan pendukung")
-        st.markdown("""
-        - Tingkatkan aktivitas secara bertahap sesuai kemampuan.
-        - Kombinasikan aktivitas aerobik dan penguatan otot.
-        - Kurangi waktu duduk berkepanjangan dengan jeda bergerak.
-        - Jaga tidur yang cukup dan konsisten.
-        - Pantau perkembangan secara berkala tanpa berfokus pada angka timbangan saja.
-        """)
-        st.warning("Pilih aktivitas sesuai kemampuan dan kondisi kesehatan. Hentikan aktivitas dan cari pertolongan medis bila muncul nyeri dada, sesak berat, pingsan, atau gejala mengkhawatirkan.")
+        st.markdown("**Dalam aplikasi ini**")
+        st.write(
+            "Model menggunakan jenis kelamin, usia, tinggi badan, dan berat badan untuk "
+            "mengklasifikasikan data ke dalam kategori yang dipelajari dari dataset. IMT dihitung "
+            "secara terpisah oleh aplikasi dan bukan fitur tambahan model."
+        )
+        st.info(
+            "Hasil model bukan diagnosis dan bukan prediksi risiko obesitas di masa depan. "
+            "Distribusi probabilitas merupakan keluaran model, bukan probabilitas klinis individual."
+        )
+        st.caption("Detail dataset, metrik evaluasi, feature importance, dan keterbatasan tersedia di menu Informasi Model.")
 
-    st.markdown("### Cara kerja klasifikasi machine learning")
-    st.write(
-        "Machine learning adalah pendekatan komputasi yang mempelajari pola dari data untuk "
-        "menghasilkan prediksi atau klasifikasi. Pada aplikasi ini, Random Forest digunakan untuk "
-        "memetakan data antropometri ke salah satu kelas yang dipelajari selama pelatihan."
-    )
-    st.markdown("#### Random Forest secara sederhana")
-    st.markdown("""
-    1. Data pelatihan digunakan untuk membangun banyak pohon keputusan.
-    2. Setiap pohon menghasilkan prediksi berdasarkan pola pada fitur masukan.
-    3. Hasil dari banyak pohon digabungkan untuk menentukan kelas akhir.
-    4. Jika model menyediakan `predict_proba`, aplikasi menampilkan distribusi keluaran model untuk kelas-kelas tersebut.
-    """)
-    st.markdown("#### Fitur dan target")
-    st.markdown("""
-    - **Fitur yang dimasukkan:** jenis kelamin, usia, tinggi badan, dan berat badan.
-    - **Target:** kategori tingkat obesitas pada dataset.
-    - **IMT:** dihitung terpisah oleh aplikasi untuk edukasi dan tidak dimasukkan sebagai fitur tambahan jika model dilatih dengan empat fitur di atas.
-    """)
-    st.markdown("#### Cara membaca hasil")
-    st.markdown("""
-    - Kategori model adalah kelas yang dipilih model berdasarkan pola yang dipelajari.
-    - Angka pada distribusi kelas merupakan keluaran probabilitas model, bukan probabilitas klinis individual.
-    - Kategori model dan kategori IMT dihitung dengan pendekatan berbeda sehingga hasilnya dapat berbeda.
-    """)
-    st.warning(
-        "Model bukan alat diagnosis, bukan prediksi risiko obesitas di masa depan, dan belum "
-        "divalidasi untuk keputusan klinis pada populasi Indonesia. Dataset dan keterbatasan model "
-        "dijelaskan lebih lanjut pada menu Informasi Model."
-    )
-    with st.expander("Referensi dan bacaan lanjutan"):
-        st.markdown("""
-        - World Health Organization (WHO). *Obesity and overweight*. https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight
-        - World Health Organization (WHO). *Obesity: preventing and managing the global epidemic*.
-        - Mifflin MD, et al. A new predictive equation for resting energy expenditure in healthy individuals. *The American Journal of Clinical Nutrition*. 1990.
-        - UCI Machine Learning Repository. *Estimation of Obesity Levels Based on Eating Habits and Physical Condition*. https://archive.ics.uci.edu/dataset/544
-        """)
 
 # -------------------- MODEL INFORMATION --------------------
 elif page == "Informasi Model":
