@@ -11,7 +11,7 @@ import base64
 
 APP_DIR = Path(__file__).parent
 ASSET_DIR = APP_DIR / "assets"
-LOGO_PATH = ASSET_DIR / "logo_obesity_intelligence.png"
+LOGO_PATH = ASSET_DIR / "logo_obesity_intelligence_transparent.png"
 ICON_PATH = ASSET_DIR / "logo_icon.png"
 
 MARK_PATH = ASSET_DIR / "logo_mark.png"
