@@ -25,34 +25,36 @@ MODEL_PATH = APP_DIR / "obesity_rf_model.joblib"
 # -------------------- THEME --------------------
 st.markdown("""
 <style>
-:root { --sage:#718875; --sage-dark:#526B58; --sage-light:#E5ECE3;
-        --cream:#F7F6F0; --ink:#303A34; --muted:#758078; --line:#E4E8DF; }
+:root { --sage:#6E8A68; --sage-dark:#244F38; --sage-deep:#183D2B; --sage-light:#E8EEDF; --cream:#FAF8F0; --ink:#20352A; --muted:#6E796F; --line:#E5E6D9; --card:#FFFDF7; }
 .stApp { background:var(--cream); color:var(--ink); }
-[data-testid="stSidebar"] { background:#E7EDE4; border-right:1px solid #D8E1D6; }
-[data-testid="stSidebar"] * { color:#303A34; }
-.oi-brand { padding:8px 2px 18px; }
-.oi-brand img { width:100%; max-width:190px; height:auto; display:block; margin:0 auto 8px; border-radius:12px; }
-.oi-name { font-size:19px;font-weight:750;letter-spacing:.2px; }
-.oi-sub { color:#68756B;font-size:12px;margin-top:3px; }
-.oi-dashboard-logo { width:100%; max-width:220px; height:auto; display:block; margin:auto; }
-.oi-hero { background:linear-gradient(115deg,#E5ECE3 0%,#F1F0E7 100%);
- border:1px solid #DCE4D9;border-radius:22px;padding:28px 30px;margin:4px 0 22px; }
-.oi-eyebrow { color:#647A68;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:700; }
-.oi-hero h1 { color:#303A34;font-size:34px;margin:7px 0 8px; }
-.oi-hero p { color:#66736A;font-size:15px;margin:0; }
-.oi-card { background:#fff;border:1px solid #E4E8DF;border-radius:16px;padding:17px 18px;min-height:112px; }
-.oi-card-label { color:#788279;font-size:12px;margin-bottom:8px; }
-.oi-card-value { color:#303A34;font-size:24px;font-weight:750; }
-.oi-card-help { color:#7A847B;font-size:12px;margin-top:5px; }
-.oi-section { color:#303A34;font-size:21px;font-weight:750;margin:8px 0 4px; }
-.oi-muted { color:#758078;font-size:12px; }
-div[data-testid="stMetric"] { background:#fff;border:1px solid #E4E8DF;border-radius:14px;padding:13px 15px; }
-.stButton>button,.stDownloadButton>button,.stFormSubmitButton>button {
- background:#718875;color:#fff;border:1px solid #718875;border-radius:10px;font-weight:650; }
-.stButton>button:hover,.stDownloadButton>button:hover,.stFormSubmitButton>button:hover {
- background:#526B58;color:#fff;border-color:#526B58; }
-.stTabs [aria-selected="true"] { color:#526B58 !important; }
-hr { border-color:#E2E7DE; }
+[data-testid="stHeader"] { background:rgba(250,248,240,.92); }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#1D4A32 0%,#28583B 100%); border-right:1px solid #173D2A; }
+[data-testid="stSidebar"] * { color:#F8F8EF !important; }
+[data-testid="stSidebar"] [data-testid="stImage"] img { max-width:150px; display:block; margin:8px auto 10px; border-radius:18px; }
+[data-testid="stSidebar"] [data-testid="stRadio"] > label { color:#DCE8D8 !important; font-size:11px; font-weight:750; letter-spacing:1.3px; text-transform:uppercase; }
+[data-testid="stSidebar"] [role="radiogroup"] { gap:7px; }
+[data-testid="stSidebar"] [role="radiogroup"] label { background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); border-radius:11px; padding:9px 12px; transition:all .18s ease; }
+[data-testid="stSidebar"] [role="radiogroup"] label:hover { background:rgba(255,255,255,.14); }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background:#DCE8C5; border-color:#DCE8C5; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * { color:#21452F !important; font-weight:750; }
+[data-testid="stSidebar"] hr { border-color:rgba(255,255,255,.18); }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#D5E1D1 !important; }
+.oi-name { color:#FFFFFF; font-size:19px;font-weight:800;letter-spacing:.15px; }
+.oi-sub { color:#D5E1D1;font-size:11px;margin-top:4px; }
+.oi-welcome { background:linear-gradient(120deg,#F1F1E5 0%,#FFFDF6 100%); border:1px solid #E2E5D8; border-radius:24px; padding:30px 32px; min-height:220px; display:flex; flex-direction:column; justify-content:center; }
+.oi-eyebrow { color:#64805D;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800; }
+.oi-welcome h1 { color:#193F2C;font-size:34px;line-height:1.15;margin:9px 0 10px; }
+.oi-welcome p { color:#637267;font-size:15px;line-height:1.65;margin:0; }
+.oi-section { color:#203F2C;font-size:22px;font-weight:800;margin:10px 0 5px; }
+.oi-feature { background:#FFFDF7; border:1px solid #E5E6D9; border-radius:18px; padding:20px 20px 18px; min-height:145px; box-shadow:0 4px 14px rgba(37,66,43,.035); }
+.oi-feature-icon { font-size:25px; margin-bottom:10px; }
+.oi-feature-title { color:#234B33;font-size:16px;font-weight:800;margin-bottom:6px; }
+.oi-feature-desc { color:#718075;font-size:12px;line-height:1.55; }
+div[data-testid="stMetric"] { background:#FFFDF7;border:1px solid #E5E6D9;border-radius:16px;padding:15px 16px; box-shadow:0 3px 12px rgba(37,66,43,.035); }
+.stButton>button,.stDownloadButton>button,.stFormSubmitButton>button { background:#47744D;color:#fff;border:1px solid #47744D;border-radius:11px;font-weight:700; }
+.stButton>button:hover,.stDownloadButton>button:hover,.stFormSubmitButton>button:hover { background:#244F38;color:#fff;border-color:#244F38; }
+.stTabs [aria-selected="true"] { color:#315D3D !important; }
+hr { border-color:#E5E6D9; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -263,68 +265,55 @@ with st.sidebar:
 
 # -------------------- DASHBOARD --------------------
 if page == "Dashboard":
-    hero_left, hero_right = st.columns([1, 2.3], vertical_alignment="center")
+    # Logo yang sudah disetujui tetap digunakan; perubahan hanya pada layout visual.
+    hero_left, hero_right = st.columns([1.05, 2.2], vertical_alignment="center", gap="large")
     with hero_left:
         if LOGO_PATH.exists():
             st.image(str(LOGO_PATH), use_container_width=True)
     with hero_right:
         st.markdown("""
-        <div style="background:linear-gradient(120deg,#E8EEE5 0%,#F5F3EB 100%);
-            border:1px solid #DCE4D9;border-radius:18px;padding:26px 28px;margin:4px 0 22px 0;">
-            <div style="font-size:11px;letter-spacing:1.4px;font-weight:700;color:#718875;">
-                TEKNOLOGI KEDOKTERAN
-            </div>
-            <div style="font-size:27px;line-height:1.2;font-weight:750;color:#303A34;margin:8px 0;">
-                Obesity Intelligence
-            </div>
-            <div style="font-size:14px;line-height:1.6;color:#68756B;max-width:680px;">
-                Platform klasifikasi antropometri dan edukasi untuk membantu memahami
-                status berat badan, kebutuhan energi, serta nutrisi.
-            </div>
+        <div class="oi-welcome">
+          <div class="oi-eyebrow">AI-BASED OBESITY ASSESSMENT & NUTRITION MANAGEMENT</div>
+          <h1>Selamat Datang di<br>Obesity Intelligence</h1>
+          <p>Platform edukasi untuk memahami klasifikasi obesitas, status antropometri,
+          kebutuhan energi, dan nutrisi melalui satu aplikasi yang terintegrasi.</p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("#### Ringkasan")
+    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+    st.markdown('<div class="oi-section">Ringkasan Aplikasi</div>', unsafe_allow_html=True)
+    st.caption("Gambaran singkat sistem dan aktivitas analisis pada sesi ini.")
     m1, m2, m3 = st.columns(3, gap="medium")
     with m1:
-        with st.container(border=True):
-            st.caption("ALGORITMA")
-            st.markdown("**Random Forest**")
-            st.caption("Model klasifikasi")
+        st.metric("Algoritma", "Random Forest", help="Algoritma klasifikasi yang digunakan pada artefak model.")
     with m2:
-        with st.container(border=True):
-            st.caption("AKURASI PENGUJIAN")
-            st.markdown(f"**{safe_float(metrics.get('accuracy'))*100:.2f}%**")
-            st.caption("Berdasarkan artefak model")
+        st.metric("Akurasi pengujian", f"{safe_float(metrics.get('accuracy'))*100:.2f}%",
+                  help="Nilai yang dibaca dari artefak model.")
     with m3:
-        with st.container(border=True):
-            st.caption("ANALISIS SESI INI")
-            st.markdown(f"**{len(st.session_state.history)}**")
-            st.caption("Riwayat sementara")
+        st.metric("Analisis sesi ini", len(st.session_state.history),
+                  help="Jumlah analisis yang tersimpan sementara selama sesi aktif.")
 
-    st.markdown("#### Fitur utama")
-    st.caption("Pilih salah satu menu pada navigasi di sebelah kiri.")
-    left, right = st.columns(2, gap="medium")
-
-    feature_data = [
-        (left, [
-            ("Klasifikasi Obesitas", "Analisis data antropometri dan lihat hasil klasifikasi model."),
-            ("TDEE & Nutrisi", "Estimasi kebutuhan energi serta simulasi kebutuhan protein."),
-            ("Riwayat Analisis", "Tinjau dan unduh hasil analisis selama sesi berlangsung."),
-        ]),
-        (right, [
-            ("Rekomendasi Personal", "Baca saran edukatif terkait pola makan, aktivitas, dan kebiasaan sehat."),
-            ("Edukasi", "Pelajari obesitas, IMT, energi, protein, dan machine learning."),
-            ("Informasi Model", "Lihat metode, evaluasi, dan keterbatasan model."),
-        ]),
+    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+    st.markdown('<div class="oi-section">Jelajahi Fitur</div>', unsafe_allow_html=True)
+    st.caption("Pilih fitur melalui navigasi di sebelah kiri untuk mulai menggunakan aplikasi.")
+    feature_cols = st.columns(4, gap="medium")
+    feature_cards = [
+        ("▥", "Prediksi Obesitas", "Klasifikasi tingkat obesitas menggunakan model Random Forest."),
+        ("◎", "Analisis Antropometri", "Interpretasi IMT dan parameter antropometri."),
+        ("✚", "Kebutuhan Nutrisi", "Estimasi energi, TDEE, dan simulasi kebutuhan protein."),
+        ("▤", "Edukasi Kesehatan", "Materi obesitas, nutrisi, aktivitas, dan machine learning."),
     ]
-    for col, features in feature_data:
+    for col, (icon, title, description) in zip(feature_cols, feature_cards):
         with col:
-            for title, description in features:
-                with st.container(border=True):
-                    st.markdown(f"**{title}**")
-                    st.caption(description)
+            st.markdown(f"""
+            <div class="oi-feature">
+              <div class="oi-feature-icon">{icon}</div>
+              <div class="oi-feature-title">{title}</div>
+              <div class="oi-feature-desc">{description}</div>
+            </div>
+            """, unsafe_allow_html=True)
 
+    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
     st.caption(
         "Catatan: aplikasi ini merupakan prototipe edukasi. Hasil klasifikasi bukan diagnosis "
         "dan estimasi nutrisi bukan pengganti konsultasi tenaga kesehatan."
