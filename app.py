@@ -748,19 +748,55 @@ elif page == "TDEE & Nutrisi":
             }
             st.caption(goal_notes[goal])
 
-        with st.form("food_simulator_form"):
-            f1, f2 = st.columns([1, 2])
-            with f1:
-                food_category = st.selectbox("Kategori makanan", list(food_data.keys()))
-            food_options = list(food_data[food_category].keys())
-            with f2:
-                food_name = st.selectbox("Pilih makanan dan metode pengolahan", food_options)
-            f3, f4 = st.columns([1, 1])
-            with f3:
-                portion = st.number_input("Berat porsi (gram)", min_value=1, max_value=2000, value=100, step=10)
-            with f4:
-                meal_name = st.selectbox("Waktu makan", ["Sarapan", "Makan siang", "Makan malam", "Camilan"])
-            add_food = st.form_submit_button("Tambahkan ke daftar makanan", use_container_width=True)
+        # Callback mereset pilihan makanan sebelum Streamlit menggambar ulang
+        # widget, sehingga opsi selalu mengikuti kategori terbaru.
+        def _sync_food_item_to_category():
+            selected_category = st.session_state["food_category_select"]
+            available_items = list(food_data[selected_category].keys())
+            st.session_state["food_item_select"] = available_items[0]
+
+        f1, f2 = st.columns([1, 2])
+        with f1:
+            food_category = st.selectbox(
+                "Kategori makanan",
+                list(food_data.keys()),
+                key="food_category_select",
+                on_change=_sync_food_item_to_category,
+            )
+
+        food_options = list(food_data[food_category].keys())
+        # Inisialisasi awal saja; perubahan kategori ditangani callback di atas.
+        if "food_item_select" not in st.session_state:
+            st.session_state["food_item_select"] = food_options[0]
+
+        with f2:
+            food_name = st.selectbox(
+                "Pilih makanan dan metode pengolahan",
+                food_options,
+                key="food_item_select",
+            )
+
+        f3, f4 = st.columns([1, 1])
+        with f3:
+            portion = st.number_input(
+                "Berat porsi (gram)",
+                min_value=1,
+                max_value=2000,
+                value=100,
+                step=10,
+                key="food_portion_input",
+            )
+        with f4:
+            meal_name = st.selectbox(
+                "Waktu makan",
+                ["Sarapan", "Makan siang", "Makan malam", "Camilan"],
+                key="food_meal_select",
+            )
+        add_food = st.button(
+            "Tambahkan ke daftar makanan",
+            use_container_width=True,
+            key="add_food_item",
+        )
 
         if add_food:
             item = food_data[food_category][food_name]
