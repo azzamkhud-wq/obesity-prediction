@@ -233,91 +233,68 @@ with st.sidebar:
 # -------------------- DASHBOARD --------------------
 if page == "Dashboard":
     st.markdown("""
-    <div class="oi-dashboard-hero">
-      <div class="oi-dashboard-kicker">TEKNOLOGI KEDOKTERAN · MACHINE LEARNING</div>
-      <div class="oi-dashboard-title">Obesity Intelligence</div>
-      <p class="oi-dashboard-copy">
-        Kenali hasil klasifikasi antropometri, pahami kebutuhan energi dan protein,
-        serta pelajari konsep kesehatan melalui satu platform edukasi.
-      </p>
-      <div style="margin-top:15px">
-        <span class="oi-dashboard-pill">🌿 Sage &amp; Cream Edition</span>
-        <span class="oi-dashboard-pill">Random Forest</span>
-        <span class="oi-dashboard-pill">Health Education</span>
-      </div>
+    <div style="
+        background:linear-gradient(120deg,#E8EEE5 0%,#F5F3EB 100%);
+        border:1px solid #DCE4D9;border-radius:18px;
+        padding:26px 28px;margin:4px 0 22px 0;">
+        <div style="font-size:11px;letter-spacing:1.4px;font-weight:700;color:#718875;">
+            TEKNOLOGI KEDOKTERAN
+        </div>
+        <div style="font-size:30px;line-height:1.2;font-weight:750;color:#303A34;margin:8px 0;">
+            Obesity Intelligence
+        </div>
+        <div style="font-size:14px;line-height:1.6;color:#68756B;max-width:680px;">
+            Platform klasifikasi antropometri dan edukasi untuk membantu memahami
+            status berat badan, kebutuhan energi, serta nutrisi.
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="oi-section">Ringkasan aplikasi</div>', unsafe_allow_html=True)
-    st.caption("Informasi model dan aktivitas penggunaan pada sesi yang sedang berjalan.")
-    s1, s2, s3, s4 = st.columns(4)
-    stats = [
-        (s1, "Algoritma", "Random Forest", "Model klasifikasi"),
-        (s2, "Akurasi pengujian", f'{safe_float(metrics.get("accuracy"))*100:.2f}%', "Berdasarkan artefak model"),
-        (s3, "Analisis sesi ini", str(len(st.session_state.history)), "Tersimpan sementara"),
-        (s4, "Interpretasi IMT", "WHO dewasa", "Ditampilkan terpisah dari model"),
-    ]
-    for col, label, value, note in stats:
-        col.markdown(
-            f'<div class="oi-stat-card"><div class="oi-stat-label">{label}</div>'
-            f'<div class="oi-stat-value">{value}</div><div class="oi-stat-note">{note}</div></div>',
-            unsafe_allow_html=True
-        )
+    st.markdown("#### Ringkasan")
+    m1, m2, m3 = st.columns(3, gap="medium")
+    with m1:
+        with st.container(border=True):
+            st.caption("ALGORITMA")
+            st.markdown("**Random Forest**")
+            st.caption("Model klasifikasi")
+    with m2:
+        with st.container(border=True):
+            st.caption("AKURASI PENGUJIAN")
+            st.markdown(f"**{safe_float(metrics.get('accuracy'))*100:.2f}%**")
+            st.caption("Berdasarkan artefak model")
+    with m3:
+        with st.container(border=True):
+            st.caption("ANALISIS SESI INI")
+            st.markdown(f"**{len(st.session_state.history)}**")
+            st.caption("Riwayat sementara")
 
-    st.markdown('<div class="oi-section" style="margin-top:26px">Jelajahi fitur</div>', unsafe_allow_html=True)
-    st.caption("Pilih menu melalui navigasi di sebelah kiri untuk membuka fitur berikut.")
-    feature_rows = [
-        [
-            ("🧮", "Klasifikasi Obesitas", "Masukkan usia, jenis kelamin, tinggi, dan berat badan untuk melihat kategori keluaran Random Forest serta distribusi kelas."),
-            ("🌱", "Rekomendasi Personal", "Pelajari interpretasi IMT dan saran edukatif terkait pola makan, aktivitas fisik, tidur, serta pemantauan berat badan."),
-        ],
-        [
-            ("⚖️", "TDEE & Nutrisi", "Hitung estimasi BMR dan TDEE, lalu bandingkan skenario energi serta kebutuhan protein."),
-            ("📚", "Edukasi", "Pelajari obesitas, IMT, energi, protein, aktivitas fisik, dan dasar machine learning."),
-        ],
-        [
-            ("🗂️", "Riwayat Analisis", "Tinjau hasil analisis selama sesi aktif dan ekspor data riwayat."),
-            ("🔬", "Informasi Model", "Lihat metodologi, metrik evaluasi, feature importance, serta keterbatasan model."),
-        ],
-    ]
-    for row in feature_rows:
-        left, right = st.columns(2, gap="large")
-        for col, item in zip((left, right), row):
-            icon, title, description = item
-            with col:
-                st.markdown(
-                    f'<div class="oi-feature-card"><div class="oi-feature-icon">{icon}</div>'
-                    f'<div class="oi-feature-title">{title}</div>'
-                    f'<div class="oi-feature-copy">{description}</div></div>',
-                    unsafe_allow_html=True
-                )
+    st.markdown("#### Fitur utama")
+    st.caption("Pilih salah satu menu pada navigasi di sebelah kiri.")
+    left, right = st.columns(2, gap="medium")
 
-    st.markdown('<div class="oi-section" style="margin-top:26px">Cara menggunakan aplikasi</div>', unsafe_allow_html=True)
-    st.caption("Ikuti alur sederhana berikut untuk memahami hasil secara bertahap.")
-    steps = [
-        ("01", "Masukkan data", "Isi data antropometri pada menu klasifikasi."),
-        ("02", "Pahami hasil", "Baca kategori model dan interpretasi IMT secara terpisah."),
-        ("03", "Lihat rekomendasi", "Gunakan saran personal sebagai bahan edukasi."),
-        ("04", "Pelajari nutrisi", "Simulasikan energi dan protein sesuai data masukan."),
+    feature_data = [
+        (left, [
+            ("Klasifikasi Obesitas", "Analisis data antropometri dan lihat hasil klasifikasi model."),
+            ("TDEE & Nutrisi", "Estimasi kebutuhan energi serta simulasi kebutuhan protein."),
+            ("Riwayat Analisis", "Tinjau dan unduh hasil analisis selama sesi berlangsung."),
+        ]),
+        (right, [
+            ("Rekomendasi Personal", "Baca saran edukatif terkait pola makan, aktivitas, dan kebiasaan sehat."),
+            ("Edukasi", "Pelajari obesitas, IMT, energi, protein, dan machine learning."),
+            ("Informasi Model", "Lihat metode, evaluasi, dan keterbatasan model."),
+        ]),
     ]
-    step_cols = st.columns(4, gap="medium")
-    for col, (number, title, copy) in zip(step_cols, steps):
+    for col, features in feature_data:
         with col:
-            st.markdown(
-                f'<div class="oi-step-card"><div class="oi-step-number">LANGKAH {number}</div>'
-                f'<div class="oi-step-title">{title}</div><div class="oi-step-copy">{copy}</div></div>',
-                unsafe_allow_html=True
-            )
+            for title, description in features:
+                with st.container(border=True):
+                    st.markdown(f"**{title}**")
+                    st.caption(description)
 
-    st.markdown("")
-    with st.expander("Catatan penting sebelum menggunakan aplikasi"):
-        st.write(
-            "Obesity Intelligence merupakan prototipe akademik untuk demonstrasi klasifikasi dan "
-            "edukasi. Keluaran model bukan diagnosis maupun prediksi risiko obesitas di masa depan. "
-            "Probabilitas kelas merupakan keluaran model, bukan probabilitas klinis individual. "
-            "Estimasi energi dan protein bersifat umum dan bukan resep diet individual."
-        )
-    st.caption("Obesity Intelligence · Prototipe project akhir Teknologi Kedokteran")
+    st.caption(
+        "Catatan: aplikasi ini merupakan prototipe edukasi. Hasil klasifikasi bukan diagnosis "
+        "dan estimasi nutrisi bukan pengganti konsultasi tenaga kesehatan."
+    )
 
 
 # -------------------- CLASSIFICATION --------------------
